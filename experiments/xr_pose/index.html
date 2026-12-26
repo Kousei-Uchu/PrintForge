@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forge XR Physical Pose (Prototype)</title>
+  <style>
+    :root { --bg:#111418; --panel:#1a1f26; --line:#2d3642; --text:#eef2f7; --muted:#aab4c2; --ok:#4cc38a; --warn:#f0c36a; --bad:#ff7b72; --accent:#6cb6ff; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); }
+    header { padding:14px 18px; border-bottom:1px solid var(--line); background:#0d1117; }
+    header h1 { margin:0; font-size:20px; }
+    header p { margin:6px 0 0; color:var(--muted); font-size:13px; line-height:1.45; }
+    main { padding:14px 18px 40px; max-width:1100px; margin:0 auto; }
+    .grid { display:grid; grid-template-columns: 360px 1fr; gap:14px; align-items:start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px; }
+    .panel h2 { margin:0 0 10px; font-size:14px; color:#dce7f5; }
+    label { display:block; font-size:12px; color:var(--muted); margin:8px 0 4px; }
+    input, select, button { font:inherit; }
+    input[type=text], input[type=number], select {
+      width:100%; padding:8px 10px; border-radius:8px; border:1px solid #3a4553; background:#0f141a; color:var(--text);
+    }
+    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .row > * { flex:1; }
+    button {
+      padding:8px 12px; border-radius:8px; border:1px solid #445164; background:#223041; color:var(--text); cursor:pointer;
+    }
+    button:hover { background:#2a3b50; }
+    button.primary { background:#1f4f7a; border-color:#3d78ad; }
+    button.primary:hover { background:#286294; }
+    button.warn { background:#5a4520; border-color:#8a6a2a; }
+    .tag { display:inline-block; padding:3px 8px; border-radius:999px; font-size:12px; border:1px solid #444; }
+    .tag.ok { color:#bff0d6; border-color:#2f7a57; background:#163126; }
+    .tag.bad { color:#ffd0cc; border-color:#8a3a36; background:#331a1a; }
+    .tag.warn { color:#ffe7b0; border-color:#7a6530; background:#332a14; }
+    .muted { color:var(--muted); font-size:12px; line-height:1.45; }
+    .status { margin-top:8px; font-size:12px; color:var(--muted); white-space:pre-wrap; }
+    .status.err { color:var(--bad); }
+    .status.ok { color:var(--ok); }
+    .k { color:var(--muted); }
+    #hud { font-size:12px; color:#d8e6f7; background:#0d1117; border:1px solid #2a3340; border-radius:8px; padding:8px 10px; margin-top:8px; min-height:34px; }
+    .steps { margin:0; padding-left:18px; color:var(--muted); font-size:12px; line-height:1.6; }
+    .steps b { color:#dce7f5; }
+    a { color:var(--accent); }
+    code { background:#0f141a; padding:1px 4px; border-radius:4px; }
+
+    /* DOM overlay root shown in AR */
+    #overlay { display:block; }
+    #overlay .ar-bar {
+      position: fixed; left: 10px; right: 10px; bottom: 10px;
+      background: rgba(10,14,18,0.78); border: 1px solid rgba(120,140,160,0.35);
+      border-radius: 10px; padding: 8px; color: #eef2f7; backdrop-filter: blur(4px);
+      max-width: 900px;
+    }
+    #overlay .ar-bar .row { margin-top:6px; }
+    #overlay .ar-bar button { padding:7px 10px; font-size:13px; }
+    #overlay .ar-bar .mini { font-size:11px; color:#c7d3df; margin-top:4px; }
+    /* Hide AR bar on desktop until session starts? keep visible as it also works as normal controls */
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Forge XR Physical Pose (Prototype)</h1>
+    <p>Pose a product's joints in Quest 3 AR using hand tracking, against a physical print on your desk. Uses a printed A4 alignment sheet for real-world scale (1:1 mm). No existing Forge source files are modified.</p>
+  </header>
+
+  <main>
+    <div class="grid">
+      <div>
+        <div class="panel">
+          <h2>1. Connection</h2>
+          <label for="forgeBase">Forge server base URL</label>
+          <input id="forgeBase" type="text" value="" placeholder="http://127.0.0.1:8000">
+          <div class="muted" style="margin-top:6px">When served by <code>serve_demo.py</code>, same-origin is fine. For Quest, use a reachable LAN/HTTPS URL.</div>
+          <div style="margin-top:8px"><span id="xrSupport" class="tag">Checking WebXR...</span></div>
+        </div>
+
+        <div class="panel">
+          <h2>2. Product</h2>
+          <label for="productId">Product ID (must have saved model + confirmed joints)</label>
+          <div class="row">
+            <input id="productId" type="number" min="1" placeholder="e.g. 12">
+            <button id="btnLoad" class="primary" style="flex:0 0 auto">Load</button>
+          </div>
+          <label for="objectSelect">Kinematics object</label>
+          <select id="objectSelect"></select>
+          <div id="info" class="muted" style="margin-top:10px"></div>
+        </div>
+
+        <div class="panel">
+          <h2>3. Alignment (A4 sheet)</h2>
+          <div class="muted">Print <a href="./marker_sheet_a4.html" target="_blank">marker_sheet_a4.html</a> at 100% (A4, no scaling). Place it flat on the desk. Align the virtual origin to the red crosshair (marker ID 0).</div>
+          <div class="row" style="margin-top:10px">
+            <button id="btnPlaceFront">Place in front</button>
+            <button id="btnSetOrigin" class="warn">Set origin (pinch)</button>
+            <button id="btnSetXAxis" class="warn">Set +X (pinch)</button>
+          </div>
+          <div class="muted" style="margin-top:8px">Manual anchor: press <b>Set origin</b>, pinch at the red crosshair; then press/prompted <b>Set +X</b>, pinch to the right along the sheet top edge. Scale is locked to real A4 size (1:1 mm).</div>
+        </div>
+
+        <div class="panel">
+          <h2>4. Pose / Save</h2>
+          <label for="poseSelect">Saved poses (for selected object)</label>
+          <div class="row">
+            <select id="poseSelect"></select>
+            <button id="btnApplyPose" style="flex:0 0 auto">Apply</button>
+          </div>
+          <label for="poseName">Save current pose as</label>
+          <div class="row">
+            <input id="poseName" type="text" placeholder="XR Pose 1">
+            <button id="btnSavePose" class="primary" style="flex:0 0 auto">Save pose</button>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button id="btnResetPose">Reset pose</button>
+            <button id="btnReloadPose">Reload from server</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <h2>Session</h2>
+          <div class="row">
+            <button id="btnEnterAR" class="primary" style="flex:0 0 180px">Enter AR (Quest)</button>
+            <div class="muted">On Quest 3: open this page in Quest Browser, load a product, then Enter AR. Hand tracking: pinch near a jointed part and move your hand to pose it.</div>
+          </div>
+          <div id="hud">HUD</div>
+          <div id="status" class="status">Idle.</div>
+        </div>
+
+        <div class="panel">
+          <h2>How to use</h2>
+          <ol class="steps">
+            <li><b>Prepare in Forge (desktop):</b> pick product, select file, confirm joints, set joint limits. (Existing Assisted flow.)</li>
+            <li><b>Print the A4 sheet:</b> <a href="./marker_sheet_a4.html" target="_blank">marker_sheet_a4.html</a> at 100% scale. Verify the 100mm bar.</li>
+            <li><b>Place physical print and sheet:</b> put the A4 sheet flat on the desk beside the physical model.</li>
+            <li><b>Start AR:</b> load the product here, press <b>Enter AR</b>.</li>
+            <li><b>Align:</b> press <b>Set origin</b> and pinch the red crosshair on the sheet (marker ID 0). Then pinch a point to the right along the top edge for <b>+X</b>. The model appears at 1:1 real size.</li>
+            <li><b>Pose:</b> pinch near a movable part/joint and drag with your hand. Joints follow kinematic constraints and limits; gravity settle applies when released.</li>
+            <li><b>Save:</b> name and save the pose. It is stored via the normal Forge pose API and can be used by the movement preview / render scene.</li>
+          </ol>
+          <p class="muted" style="margin-top:10px"><b>Notes:</b> This is a prototype. Alignment is manual (reliable on Quest). Marker-based CV/image-tracking is a planned enhancement. Physics is constraint-based (not full rigid-body sim) for stability. The model scale is real-world mm (1:1); this same scale manifest is intended for the future "render with virtual ruler" feature.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- DOM overlay root for WebXR -->
+  <div id="overlay">
+    <div class="ar-bar">
+      <div style="font-weight:600; font-size:13px">Forge XR Pose</div>
+      <div class="row">
+        <button id="arSetOrigin">Set origin</button>
+        <button id="arSetX">Set +X</button>
+        <button id="arReset">Reset pose</button>
+        <button id="arSave">Save pose</button>
+      </div>
+      <div class="mini" id="arMini">Pinch to interact. Use Set origin then Set +X on the A4 sheet.</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { XRPoseApp } from "./js/xr_pose_app.js";
+    const app = new XRPoseApp();
+    window.xrPoseApp = app;
+    // Wire AR overlay buttons to same actions
+    document.getElementById("arSetOrigin").onclick = () => document.getElementById("btnSetOrigin").click();
+    document.getElementById("arSetX").onclick = () => document.getElementById("btnSetXAxis").click();
+    document.getElementById("arReset").onclick = () => document.getElementById("btnResetPose").click();
+    document.getElementById("arSave").onclick = () => document.getElementById("btnSavePose").click();
+    // Mirror status into overlay mini
+    const origLog = app.log.bind(app);
+    app.log = (msg, kind) => { origLog(msg, kind); const m=document.getElementById("arMini"); if(m) m.textContent = msg; };
+    app.init().catch(e => { console.error(e); app.log(e.message, "err"); });
+  </script>
+</body>
+</html>

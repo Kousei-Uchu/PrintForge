@@ -1,0 +1,66 @@
+# Extension registry.
+#   parser:  name of a metadata parser, or null when Forge cannot inspect the contents.
+#            A parser name that Forge does not implement is reported as "parser_not_implemented".
+#   slicers: slicer backends believed to import the format. These are initial defaults and
+#            MUST be verified against the installed slicers in Phase 4.
+version: 1
+
+categories:
+  mesh:
+    description: Mesh and geometry
+    extensions:
+      ".stl":   { parser: stl,     slicers: [orcaslicer, bambu_studio] }
+      ".obj":   { parser: obj,     slicers: [orcaslicer, bambu_studio] }
+      ".3mf":   { parser: threemf, slicers: [orcaslicer, bambu_studio] }
+      ".amf":   { parser: null,    slicers: [orcaslicer] }
+      ".off":   { parser: null,    slicers: [] }
+      ".ply":   { parser: null,    slicers: [] }
+      ".3ds":   { parser: null,    slicers: [] }
+      ".fbx":   { parser: null,    slicers: [] }
+      ".dae":   { parser: null,    slicers: [] }
+      ".gltf":  { parser: null,    slicers: [] }
+      ".glb":   { parser: null,    slicers: [] }
+      ".blend": { parser: null,    slicers: [] }
+      ".wrl":   { parser: null,    slicers: [] }
+      ".vrml":  { parser: null,    slicers: [] }
+      ".x3d":   { parser: null,    slicers: [] }
+      ".usd":   { parser: null,    slicers: [] }
+      ".usdz":  { parser: null,    slicers: [] }
+
+  cad:
+    description: CAD and engineering
+    extensions:
+      ".step":   { parser: null, slicers: [orcaslicer, bambu_studio] }
+      ".stp":    { parser: null, slicers: [orcaslicer, bambu_studio] }
+      ".iges":   { parser: null, slicers: [] }
+      ".igs":    { parser: null, slicers: [] }
+      ".fcstd":  { parser: null, slicers: [] }
+      ".f3d":    { parser: null, slicers: [] }
+      ".f3z":    { parser: null, slicers: [] }
+      ".scad":   { parser: null, slicers: [] }
+
+  print:
+    description: Slicer and print files
+    extensions:
+      ".gcode":  { parser: gcode, slicers: [] }
+      ".gco":    { parser: gcode, slicers: [] }
+      ".gc":     { parser: gcode, slicers: [] }
+      ".bgcode": { parser: null,  slicers: [] }
+      ".g":      { parser: gcode, slicers: [] }
+      ".gx":     { parser: null,  slicers: [] }
+      ".g3drem": { parser: null,  slicers: [] }
+      ".ufp":    { parser: null,  slicers: [] }
+      ".form":   { parser: null,  slicers: [] }
+      ".ctb":    { parser: null,  slicers: [] }
+      ".photon": { parser: null,  slicers: [] }
+      ".pwmo":   { parser: null,  slicers: [] }
+      ".pwmx":   { parser: null,  slicers: [] }
+      ".sl1":    { parser: null,  slicers: [] }
+      ".sl1s":   { parser: null,  slicers: [] }
+      ".goo":    { parser: null,  slicers: [] }
+
+  project:
+    description: Other project formats
+    extensions:
+      ".fcmacro": { parser: null, slicers: [] }
+      ".factory": { parser: null, slicers: [] }

@@ -1,0 +1,5 @@
+# Default printer / filament / process profiles. Intentionally empty until Phase 4:
+# profile values must come from the user's real slicer profiles, not invented defaults.
+printers: []
+filaments: []
+process_profiles: []

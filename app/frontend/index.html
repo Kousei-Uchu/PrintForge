@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forge</title>
+  <link rel="stylesheet" href="/static/css/forge.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span>Forge</span><button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="nav">Menu</button></div>
+    <nav id="nav" aria-label="Pages"></nav>
+        <div class="sidebar-foot" id="health-chips"></div>
+  </aside>
+  <main>
+    <header class="topbar"><div class="titles"><h1 id="page-title"></h1><p class="page-sub" id="page-sub"></p></div><div id="page-actions"></div></header>
+    <section id="view"></section>
+  </main>
+  <div id="drawer" class="drawer" hidden>
+    <div class="drawer-head"><strong id="drawer-title"></strong><button id="drawer-close" class="ghost">Close</button></div>
+    <div id="drawer-body"></div>
+  </div>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/nav.js"></script>
+  <script src="/static/js/viewer.js"></script>
+  <script src="/static/js/viewer_gl.js"></script>
+  <script src="/static/js/assets.js"></script>
+  <script src="/static/js/library.js"></script>
+  <script src="/static/js/scripts.js"></script>
+  <script src="/static/js/matching.js"></script>
+  <script src="/static/js/writeback.js"></script>
+  <script src="/static/js/products.js"></script>
+  <script src="/static/js/slicing.js"></script>
+  <script src="/static/js/filaments.js"></script>
+  <script src="/static/js/parts.js"></script>
+  <script src="/static/js/assisted.js"></script>
+  <script src="/static/js/assisted_slice.js"></script>
+  <script src="/static/js/assisted_file_first.js"></script>
+  <script src="/static/js/assisted_joints.js"></script>
+  <script src="/static/js/assisted_connections.js"></script>
+  <script src="/static/js/assisted_scene.js"></script>
+  <script src="/static/js/assisted_renders.js"></script>
+  <script src="/static/js/production.js"></script>
+  <script src="/static/js/printers.js"></script>
+  <script src="/static/js/agent.js"></script>
+  <script src="/static/js/jobs.js"></script>
+  <script src="/static/js/analytics.js"></script>
+  <script src="/static/js/history.js"></script>
+  <script src="/static/js/catalogue.js"></script>
+  <script src="/static/js/dev_reload.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

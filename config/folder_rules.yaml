@@ -1,0 +1,20 @@
+# Output library layout and naming (spec section 12). Used from Phase 5 onwards.
+library_root: "D:/Forge Library"
+
+product_subfolders:
+  - Source
+  - Projects
+  - GCode
+  - Statistics
+  - Thumbnails
+
+top_level_folders:
+  - Products
+  - Printers
+  - Filaments
+  - Exports
+  - Unmatched
+  - Quarantine
+  - Reports
+
+naming_template: "{SKU}_{ProductName}_{Variant}_{Printer}_{Profile}"

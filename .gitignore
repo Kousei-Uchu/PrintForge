@@ -1,0 +1,57 @@
+﻿# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Environment / local config (sensitive or machine-specific)
+.env
+.env.*
+!.env.example
+config/config.yaml
+
+# Local data / generated artifacts (DBs, caches, logs, slices, exports, renders, backups)
+data/**
+!data/**/
+!data/**/.gitkeep
+
+# Local backups / dumps / patch bundles
+.update_backups/
+update-backup-*/
+_update-backup/
+_update_backup/
+.patch-backup/
+*.zip
+*.log
+copy-across.txt
+hello.txt
+opencode-json-file-location.json
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Unity (experiments)
+experiments/xr_pose_unity/Library/
+experiments/xr_pose_unity/Temp/
+experiments/xr_pose_unity/Logs/
+experiments/xr_pose_unity/UserSettings/
+experiments/xr_pose_unity/obj/
+experiments/xr_pose_unity/Build/
+experiments/xr_pose_unity/build/
+experiments/xr_pose_unity/.utmp/
+experiments/xr_pose_unity/*.csproj
+experiments/xr_pose_unity/*.sln
+experiments/xr_pose_unity/*.apk
+
+# XR pose prebaked cache / large derived binaries
+experiments/xr_pose/cache/
+experiments/xr_pose/__pycache__/

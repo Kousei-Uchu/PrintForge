@@ -1,0 +1,2071 @@
+{
+ "generated_at_local": "2026-12-12 08:00:00",
+ "region": "AU",
+ "products": [
+  {
+   "seoCode": "pla-basic-filament",
+   "name": "PLA Basic",
+   "discovery_sources": [
+    "navigation",
+    "navigation_seoCode",
+    "search:filament",
+    "search:PLA"
+   ],
+   "discovery_metadata": [
+    {
+     "link": "/products/pla-basic-filament",
+     "label": "PLA Basic",
+     "description": null,
+     "imageUrl": "https://store.bblcdn.com/s2/default/d4ede58722b742e198e7c65f35ce7649/PLA_Basic.jpg",
+     "seoCode": "pla-basic-filament"
+    },
+    {
+     "link": "/products/pla-basic-filament",
+     "label": "PLA Basic"
+    },
+    {
+     "search_keyword": "filament",
+     "search_page": 1
+    },
+    {
+     "search_keyword": "PLA",
+     "search_page": 1
+    }
+   ],
+   "detail": {
+    "id": "7734162948259",
+    "name": "PLA Basic",
+    "type": 1,
+    "subTitle": null,
+    "description": null,
+    "priceDescriptionList": [
+     "<div>GST included.</div>"
+    ],
+    "seoCode": "pla-basic-filament",
+    "seoTitle": "PLA Basic",
+    "seoMetaDescription": "PLA is the most common material in 3D printing as it's easy to print and inexpensive. Meanwhile, its stiffness and strength can meet most printing needs. It is worth mentioning that it can biodegrade in some artificial composting conditions. Bambu PLA Basic is designed for high-speed printing. Compared to general PLA, it can easily achieve printing speeds up to 250-300 mm/s and has excellent toughness and Z-layer strength.",
+    "seoUrlHandle": "https://au.store.bambulab.com/products/pla-basic-filament",
+    "productFeaturesTitle": "Product Features",
+    "productFeatures": null,
+    "productFeaturesModuleList": [
+     {
+      "id": "733532335883395076",
+      "title": "Product Features",
+      "content": "<div style=\"text-align: left; box-sizing: border-box;\">\n<div data-page-id=\"XQp2da9ZDoBR0fx29PGcd0Z7nNc\" data-lark-html-role=\"root\" data-docx-has-block-data=\"false\">\n<div data-page-id=\"XQp2da9ZDoBR0fx29PGcd0Z7nNc\" data-lark-html-role=\"root\" data-docx-has-block-data=\"false\">\n<ul style=\"margin: 0px; padding: 0px; list-style-position: inside; text-align: left; white-space: normal; box-sizing: border-box;\">\n<li style=\"box-sizing: border-box;\">Easy to Print &amp; Beginner Friendly</li>\n<li style=\"box-sizing: border-box;\">Smooth Surface Finish</li>\n<li style=\"box-sizing: border-box;\">Made from renewable PLA</li>\n<li style=\"box-sizing: border-box;\"><span class=\"text-only\" style=\"white-space: pre;\" data-eleid=\"23\">Low indoor printing emissions, </span><strong><span class=\"text-only\" style=\"white-space: pre; font-weight: bold;\" data-eleid=\"24\"><span class=\"text-only\">certified to UL GREENGUARD 2904</span></span></strong></li>\n<li style=\"box-sizing: border-box;\">Diameter: 1.75mm +/- 0.03mm</li>\n</ul>\n</div>\n</div>\n</div>\n<p>&nbsp;</p>\n<div class=\"bbl-title-4 text-bbl-grey-13 font-bold\">Cautions for Use</div>\n<ul style=\"margin: 0px; padding: 0px; margin-top: 8px; list-style-position: inside; text-align: left; white-space: normal; box-sizing: border-box;\">\n<li style=\"box-sizing: border-box;\">All AMS Series Compatible</li>\n</ul>",
+      "iconUrl": ""
+     }
+    ],
+    "orderInfoTitle": "Order Info",
+    "orderInfo": "<ul>\n<li>Order will be shipped out from AU warehouse in 1-3 business days once being processed.</li>\n<li>Free Shipping on orders over AUD$77 (excludes Printers, AMS, and Smoke Purifier). See our <a href=\"https://au.store.bambulab.com/policies/shipping-policy\" target=\"_blank\" rel=\"noopener\">Shipping Policy</a> for details.</li>\n</ul>",
+    "newFlag": 0,
+    "externalVideoTitle": null,
+    "externalVideoLinkList": [
+     ""
+    ],
+    "mediaFiles": [
+     {
+      "resourceFileId": "757079338263789568",
+      "url": "https://store.bblcdn.com/s2/default/d4ede58722b742e198e7c65f35ce7649/PLA_Basic.jpg"
+     }
+    ],
+    "productSkuList": [
+     {
+      "id": "42647412670627",
+      "price": 23.99,
+      "discountPrice": null,
+      "discountOffText": null,
+      "mediaFile": {
+       "resourceFileId": "757079338263789568",
+       "url": "https://store.bblcdn.com/s2/default/d4ede58722b742e198e7c65f35ce7649/PLA_Basic.jpg"
+      },
+      "minimum": null,
+      "maximum": 100,
+      "productSkuPropertyList": [
+       {
+        "propertyKey": "Color",
+        "propertyKeyId": "10064761454755",
+        "propertyValueId": null,
+        "propertyValue": "Jade White (10100)",
+        "position": 1,
+        "colorUrl": "https://store.bblcdn.com/s2/default/10b3925717774ddf8855b2052ffb33e9/Rectangle_1279.jpg",
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       },
+       {
+        "propertyKey": "Type",
+        "propertyKeyId": "9963273650339",
+        "propertyValueId": null,
+        "propertyValue": "Refill",
+        "position": 2,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       },
+       {
+        "propertyKey": "Size",
+        "propertyKeyId": "10013503291555",
+        "propertyValueId": null,
+        "propertyValue": "1 kg",
+        "position": 3,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       }
+      ],
+      "isSoldOut": false,
+      "eta": null,
+      "outOfStockMsg": "",
+      "requiresNotify": 1,
+      "productSkuBuyAndGetVO": {
+       "activityText": "Filament Bulk Sale Free Gift",
+       "pictureLink": null,
+       "description": "",
+       "quantity": 1,
+       "discountPrice": 0,
+       "lowestPrice": 26.99,
+       "limitationDescription": "<ul>\n<li data-lark-html-role=\"root\"><span data-eleid=\"11\">You can choose your favorite free gift in the cart (once the quantity requirement is met).</span></li>\n<li>Buy 10+ Filament, get 1 free gift.</li>\n<li>Limited gifts available &mdash; first come, first served.</li>\n<li>Free gifts are non-exchangeable.</li>\n</ul>"
+      },
+      "productSkuPreSale": null,
+      "saleTime": "0",
+      "addFlag": true,
+      "description": "",
+      "flashSaleVO": null,
+      "subProductSkuSimpleList": null,
+      "qryPromotionFlag": false,
+      "gradientDiscountSkus": null,
+      "gradientDiscountActivityId": null,
+      "quantityLimitType": 1,
+      "quantityLimitValue": "100",
+      "pointsInfo": {
+       "earnMultiple": 1.0,
+       "badgeOnPdp": false,
+       "endTime": null,
+       "ruleName": ""
+      },
+      "skuCode": null,
+      "priceExplanation": {
+       "shortLabel": "Was",
+       "explanation": "The median price this item was offered at on our store over at least 7 of the last 90 days, excluding promotional periods."
+      },
+      "imageLabels": null
+     },
+     {
+      "id": "43281977049251",
+      "price": 28.99,
+      "discountPrice": null,
+      "discountOffText": null,
+      "mediaFile": {
+       "resourceFileId": "757079338263789568",
+       "url": "https://store.bblcdn.com/s2/default/d4ede58722b742e198e7c65f35ce7649/PLA_Basic.jpg"
+      },
+      "minimum": null,
+      "maximum": 100,
+      "productSkuPropertyList": [
+       {
+        "propertyKey": "Color",
+        "propertyKeyId": "10064761454755",
+        "propertyValueId": null,
+        "propertyValue": "Jade White (10100)",
+        "position": 1,
+        "colorUrl": "https://store.bblcdn.com/s2/default/10b3925717774ddf8855b2052ffb33e9/Rectangle_1279.jpg",
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       },
+       {
+        "propertyKey": "Type",
+        "propertyKeyId": "9963273650339",
+        "propertyValueId": null,
+        "propertyValue": "Filament with spool",
+        "position": 2,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       },
+       {
+        "propertyKey": "Size",
+        "propertyKeyId": "10013503291555",
+        "propertyValueId": null,
+        "propertyValue": "1 kg",
+        "position": 3,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       }
+      ],
+      "isSoldOut": false,
+      "eta": null,
+      "outOfStockMsg": "",
+      "requiresNotify": 1,
+      "productSkuBuyAndGetVO": {
+       "activityText": "Filament Bulk Sale Free Gift",
+       "pictureLink": null,
+       "description": "",
+       "quantity": 1,
+       "discountPrice": 0,
+       "lowestPrice": 26.99,
+       "limitationDescription": "<ul>\n<li data-lark-html-role=\"root\"><span data-eleid=\"11\">You can choose your favorite free gift in the cart (once the quantity requirement is met).</span></li>\n<li>Buy 10+ Filament, get 1 free gift.</li>\n<li>Limited gifts available &mdash; first come, first served.</li>\n<li>Free gifts are non-exchangeable.</li>\n</ul>"
+      },
+      "productSkuPreSale": null,
+      "saleTime": "0",
+      "addFlag": true,
+      "description": "",
+      "flashSaleVO": null,
+      "subProductSkuSimpleList": null,
+      "qryPromotionFlag": false,
+      "gradientDiscountSkus": null,
+      "gradientDiscountActivityId": null,
+      "quantityLimitType": 1,
+      "quantityLimitValue": "100",
+      "pointsInfo": {
+       "earnMultiple": 1.0,
+       "badgeOnPdp": false,
+       "endTime": null,
+       "ruleName": ""
+      },
+      "skuCode": null,
+      "priceExplanation": {
+       "shortLabel": "Was",
+       "explanation": "The median price this item was offered at on our store over at least 7 of the last 90 days, excluding promotional periods."
+      },
+      "imageLabels": null
+     },
+     {
+      "id": "42647412801699",
+      "price": 23.99,
+      "discountPrice": null,
+      "discountOffText": null,
+      "mediaFile": {
+       "resourceFileId": "553340074801598464",
+       "url": "https://store.bblcdn.com/s2/default/ef28d91c767f49499dd93b1eabbb145f/Beige.jpg"
+      },
+      "minimum": null,
+      "maximum": 100,
+      "productSkuPropertyList": [
+       {
+        "propertyKey": "Color",
+        "propertyKeyId": "10064761454755",
+        "propertyValueId": null,
+        "propertyValue": "Beige (10201)",
+        "position": 1,
+        "colorUrl": "https://store.bblcdn.com/7fd555fe82754c11b6cd48e78f36f08c.media",
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       },
+       {
+        "propertyKey": "Type",
+        "propertyKeyId": "9963273650339",
+        "propertyValueId": null,
+        "propertyValue": "Refill",
+        "position": 2,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       },
+       {
+        "propertyKey": "Size",
+        "propertyKeyId": "10013503291555",
+        "propertyValueId": null,
+        "propertyValue": "1 kg",
+        "position": 3,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       }
+      ],
+      "isSoldOut": false,
+      "eta": null,
+      "outOfStockMsg": "",
+      "requiresNotify": 1,
+      "productSkuBuyAndGetVO": {
+       "activityText": "Filament Bulk Sale Free Gift",
+       "pictureLink": null,
+       "description": "",
+       "quantity": 1,
+       "discountPrice": 0,
+       "lowestPrice": 26.99,
+       "limitationDescription": "<ul>\n<li data-lark-html-role=\"root\"><span data-eleid=\"11\">You can choose your favorite free gift in the cart (once the quantity requirement is met).</span></li>\n<li>Buy 10+ Filament, get 1 free gift.</li>\n<li>Limited gifts available &mdash; first come, first served.</li>\n<li>Free gifts are non-exchangeable.</li>\n</ul>"
+      },
+      "productSkuPreSale": null,
+      "saleTime": "0",
+      "addFlag": true,
+      "description": "",
+      "flashSaleVO": null,
+      "subProductSkuSimpleList": null,
+      "qryPromotionFlag": false,
+      "gradientDiscountSkus": null,
+      "gradientDiscountActivityId": null,
+      "quantityLimitType": 1,
+      "quantityLimitValue": "100",
+      "pointsInfo": {
+       "earnMultiple": 1.0,
+       "badgeOnPdp": false,
+       "endTime": null,
+       "ruleName": ""
+      },
+      "skuCode": null,
+      "priceExplanation": {
+       "shortLabel": "Was",
+       "explanation": "The median price this item was offered at on our store over at least 7 of the last 90 days, excluding promotional periods."
+      },
+      "imageLabels": null
+     },
+     {
+      "id": "45113942671523",
+      "price": 23.99,
+      "discountPrice": null,
+      "discountOffText": null,
+      "mediaFile": {
+       "resourceFileId": "528089726290636800",
+       "url": "https://store.bblcdn.com/f0ceddba21f4424cbe118fc6e8ce9c9c.jpg"
+      },
+      "minimum": null,
+      "maximum": 100,
+      "productSkuPropertyList": [
+       {
+        "propertyKey": "Color",
+        "propertyKeyId": "10064761454755",
+        "propertyValueId": null,
+        "propertyValue": "Light Gray (10104)",
+        "position": 1,
+        "colorUrl": "https://store.bblcdn.com/96df315b68414e198d207093d7bba23e.png",
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       },
+       {
+        "propertyKey": "Type",
+        "propertyKeyId": "9963273650339",
+        "propertyValueId": null,
+        "propertyValue": "Refill",
+        "position": 2,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       },
+       {
+        "propertyKey": "Size",
+        "propertyKeyId": "10013503291555",
+        "propertyValueId": null,
+        "propertyValue": "1 kg",
+        "position": 3,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       }
+      ],
+      "isSoldOut": false,
+      "eta": null,
+      "outOfStockMsg": "",
+      "requiresNotify": 1,
+      "productSkuBuyAndGetVO": {
+       "activityText": "Filament Bulk Sale Free Gift",
+       "pictureLink": null,
+       "description": "",
+       "quantity": 1,
+       "discountPrice": 0,
+       "lowestPrice": 26.99,
+       "limitationDescription": "<ul>\n<li data-lark-html-role=\"root\"><span data-eleid=\"11\">You can choose your favorite free gift in the cart (once the quantity requirement is met).</span></li>\n<li>Buy 10+ Filament, get 1 free gift.</li>\n<li>Limited gifts available &mdash; first come, first served.</li>\n<li>Free gifts are non-exchangeable.</li>\n</ul>"
+      },
+      "productSkuPreSale": null,
+      "saleTime": "0",
+      "addFlag": true,
+      "description": "",
+      "flashSaleVO": null,
+      "subProductSkuSimpleList": null,
+      "qryPromotionFlag": false,
+      "gradientDiscountSkus": null,
+      "gradientDiscountActivityId": null,
+      "quantityLimitType": 1,
+      "quantityLimitValue": "100",
+      "pointsInfo": {
+       "earnMultiple": 1.0,
+       "badgeOnPdp": false,
+       "endTime": null,
+       "ruleName": ""
+      },
+      "skuCode": null,
+      "priceExplanation": {
+       "shortLabel": "Was",
+       "explanation": "The median price this item was offered at on our store over at least 7 of the last 90 days, excluding promotional periods."
+      },
+      "imageLabels": null
+     }
+    ],
+    "productPropertyList": null,
+    "skillLevel": 0,
+    "skillTitle": null,
+    "printerTime": "",
+    "filamentUsed": "",
+    "colorCollectionList": [
+     1
+    ],
+    "promotionDescription": null,
+    "productExtraInfoVO": {
+     "gprsInfoTemplateVO": null,
+     "serviceGuaranteeList": [
+      {
+       "id": "741873833203789825",
+       "shortDesc": "Free Shipping on Eligible Orders",
+       "description": "<div>Filaments and other accessories: Purchases under $77: $8 shipping fee Purchases over $77: Free shipping Please check the <span style=\"color: #2dc26b;\"><a style=\"color: #2dc26b;\" href=\"https://au.store.bambulab.com/policies/shipping-policy\" target=\"_blank\" rel=\"noopener\">details</a></span></div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/c7387c8eebc5414aa62c212f61056ef7/Shipping.png"
+      },
+      {
+       "id": "741874713397182465",
+       "shortDesc": "30-Day Returns",
+       "description": "<div>Not satisfied with your purchase? Return your item within 30 days. See our <span style=\"color: #23a64e;\"><a style=\"color: #23a64e;\" href=\"https://au.store.bambulab.com/policies/shipping-policy\" target=\"_blank\" rel=\"noopener\">Return Policy</a></span> for details.</div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/ca97f1822b4b4e169c32250f1aa5d24e/30-day.png"
+      },
+      {
+       "id": "741875108019888129",
+       "shortDesc": "Lifetime Support",
+       "description": "<div>Questions about your order, shipping, or returns? Our team is here <span style=\"color: #23a64e;\"><a style=\"color: #23a64e;\" href=\"https://support.bambulab.com/liveChat\" target=\"_blank\" rel=\"noopener\">24/7 to help</a></span>.</div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/25bb96822b394bb1bf73db744b87cd68/lifetime_Support.png"
+      },
+      {
+       "id": "741878767133278209",
+       "shortDesc": "Secure Payment",
+       "description": "<div>To choose your desired payment method, please check <span style=\"color: #23a64e;\"><a style=\"color: #23a64e;\" href=\"https://au.store.bambulab.com/pages/payment-help\" target=\"_blank\" rel=\"noopener\">details</a></span>.</div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/355aa2e8bb094da183b4ff66b7d21a0d/secure_payment.png"
+      }
+     ],
+     "productVideoVOList": null,
+     "productFileList": null
+    },
+    "productDetailTemplateVO": null,
+    "subProductList": null,
+    "showMwModelIds": [
+     "230355",
+     "792207",
+     "556943",
+     "491333",
+     "172044",
+     "704475",
+     "951268",
+     "139300",
+     "12989",
+     "130246"
+    ],
+    "showMwModelPosition": 0,
+    "customButtonTitle": null,
+    "customButtonLink": null,
+    "paymentComponentPosition": 1,
+    "isFilament": true,
+    "currentAllIdRoute": "505981854691057664>505982268819857408>505982802909945856",
+    "abGroup": 2,
+    "marketingDisplayAbGroup": 1,
+    "skuPromotionPointsSwitch": true,
+    "imageLabels": null
+   },
+   "detail_status": "ok"
+  },
+  {
+   "seoCode": "nozzle-eddy-sensor",
+   "name": "Nozzle Eddy Sensor",
+   "discovery_sources": [
+    "search:laser"
+   ],
+   "discovery_metadata": [
+    {
+     "search_keyword": "laser",
+     "search_page": 2
+    }
+   ],
+   "detail": {
+    "id": "576292477477478400",
+    "name": "Nozzle Eddy Sensor",
+    "type": 1,
+    "subTitle": "",
+    "description": null,
+    "priceDescriptionList": [],
+    "seoCode": "nozzle-eddy-sensor",
+    "seoTitle": "Nozzle Eddy Sensor",
+    "seoMetaDescription": "",
+    "seoUrlHandle": "https://au.store.bambulab.com/products/nozzle-eddy-sensor",
+    "productFeaturesTitle": "Product Features",
+    "productFeatures": "",
+    "productFeaturesModuleList": [
+     {
+      "id": "733532345534488585",
+      "title": "Product Features",
+      "content": "",
+      "iconUrl": ""
+     }
+    ],
+    "orderInfoTitle": "Order Info",
+    "orderInfo": "<ul>\n<li>Order will be shipped out from AU warehouse in 1-3 business days once being processed.</li>\n<li>Free Shipping on orders over AUD$77 (excludes Printers, AMS, and Smoke Purifier). See our <a href=\"https://au.store.bambulab.com/policies/shipping-policy\" target=\"_blank\" rel=\"noopener\">Shipping Policy</a> for details.</li>\n</ul>",
+    "newFlag": 0,
+    "externalVideoTitle": "",
+    "externalVideoLinkList": [
+     ""
+    ],
+    "mediaFiles": [
+     {
+      "resourceFileId": "576292475514544128",
+      "url": "https://store.bblcdn.com/s2/default/e1f12fc7135f442397332b41d6288363/FAC091.png"
+     }
+    ],
+    "productSkuList": [
+     {
+      "id": "576292477481672710",
+      "price": 16.99,
+      "discountPrice": null,
+      "discountOffText": null,
+      "mediaFile": {
+       "resourceFileId": "576292475514544128",
+       "url": "https://store.bblcdn.com/s2/default/e1f12fc7135f442397332b41d6288363/FAC091.png"
+      },
+      "minimum": null,
+      "maximum": 100,
+      "productSkuPropertyList": [
+       {
+        "propertyKey": "Compatibility",
+        "propertyKeyId": "576292477481672705",
+        "propertyValueId": null,
+        "propertyValue": "H2D and H2D Laser",
+        "position": 1,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       },
+       {
+        "propertyKey": "Version",
+        "propertyKeyId": "576292477481672707",
+        "propertyValueId": null,
+        "propertyValue": "Right",
+        "position": 2,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       }
+      ],
+      "isSoldOut": false,
+      "eta": null,
+      "outOfStockMsg": "",
+      "requiresNotify": 1,
+      "productSkuBuyAndGetVO": null,
+      "productSkuPreSale": null,
+      "saleTime": "0",
+      "addFlag": true,
+      "description": "",
+      "flashSaleVO": null,
+      "subProductSkuSimpleList": null,
+      "qryPromotionFlag": false,
+      "gradientDiscountSkus": null,
+      "gradientDiscountActivityId": null,
+      "quantityLimitType": 2,
+      "quantityLimitValue": "18",
+      "pointsInfo": {
+       "earnMultiple": 1.0,
+       "badgeOnPdp": false,
+       "endTime": null,
+       "ruleName": ""
+      },
+      "skuCode": null,
+      "priceExplanation": {
+       "shortLabel": "Was",
+       "explanation": "The median price this item was offered at on our store over at least 7 of the last 90 days, excluding promotional periods."
+      },
+      "imageLabels": null
+     },
+     {
+      "id": "576292477481672715",
+      "price": 16.99,
+      "discountPrice": null,
+      "discountOffText": null,
+      "mediaFile": {
+       "resourceFileId": "576292477464895488",
+       "url": "https://store.bblcdn.com/s2/default/e188c30806e84e2d9c13cc1b59315eed/FAC129.png"
+      },
+      "minimum": null,
+      "maximum": 100,
+      "productSkuPropertyList": [
+       {
+        "propertyKey": "Compatibility",
+        "propertyKeyId": "576292477481672705",
+        "propertyValueId": null,
+        "propertyValue": "H2D and H2D Laser",
+        "position": 1,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       },
+       {
+        "propertyKey": "Version",
+        "propertyKeyId": "576292477481672707",
+        "propertyValueId": null,
+        "propertyValue": "Left",
+        "position": 2,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       }
+      ],
+      "isSoldOut": true,
+      "eta": null,
+      "outOfStockMsg": "Sold Out",
+      "requiresNotify": 1,
+      "productSkuBuyAndGetVO": null,
+      "productSkuPreSale": null,
+      "saleTime": "0",
+      "addFlag": true,
+      "description": null,
+      "flashSaleVO": null,
+      "subProductSkuSimpleList": null,
+      "qryPromotionFlag": false,
+      "gradientDiscountSkus": null,
+      "gradientDiscountActivityId": null,
+      "quantityLimitType": 2,
+      "quantityLimitValue": "0",
+      "pointsInfo": {
+       "earnMultiple": 1.0,
+       "badgeOnPdp": false,
+       "endTime": null,
+       "ruleName": ""
+      },
+      "skuCode": null,
+      "priceExplanation": {
+       "shortLabel": "Was",
+       "explanation": "The median price this item was offered at on our store over at least 7 of the last 90 days, excluding promotional periods."
+      },
+      "imageLabels": null
+     },
+     {
+      "id": "667311830451904514",
+      "price": 17.99,
+      "discountPrice": null,
+      "discountOffText": null,
+      "mediaFile": {
+       "resourceFileId": "667265077892333568",
+       "url": "https://store.bblcdn.com/s2/default/fe591b4582b9424f8adab7e37fd7f38a/FAC197.png"
+      },
+      "minimum": null,
+      "maximum": 100,
+      "productSkuPropertyList": [
+       {
+        "propertyKey": "Compatibility",
+        "propertyKeyId": "576292477481672705",
+        "propertyValueId": null,
+        "propertyValue": "H2C and H2C Laser",
+        "position": 1,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       },
+       {
+        "propertyKey": "Version",
+        "propertyKeyId": "576292477481672707",
+        "propertyValueId": null,
+        "propertyValue": "Right",
+        "position": 2,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       }
+      ],
+      "isSoldOut": true,
+      "eta": null,
+      "outOfStockMsg": "Sold Out",
+      "requiresNotify": 1,
+      "productSkuBuyAndGetVO": null,
+      "productSkuPreSale": null,
+      "saleTime": "0",
+      "addFlag": true,
+      "description": "",
+      "flashSaleVO": null,
+      "subProductSkuSimpleList": null,
+      "qryPromotionFlag": false,
+      "gradientDiscountSkus": null,
+      "gradientDiscountActivityId": null,
+      "quantityLimitType": 2,
+      "quantityLimitValue": "0",
+      "pointsInfo": {
+       "earnMultiple": 1.0,
+       "badgeOnPdp": false,
+       "endTime": null,
+       "ruleName": ""
+      },
+      "skuCode": null,
+      "priceExplanation": {
+       "shortLabel": "Was",
+       "explanation": "The median price this item was offered at on our store over at least 7 of the last 90 days, excluding promotional periods."
+      },
+      "imageLabels": null
+     },
+     {
+      "id": "735382120197214208",
+      "price": 16.99,
+      "discountPrice": null,
+      "discountOffText": null,
+      "mediaFile": {
+       "resourceFileId": "576292477464895488",
+       "url": "https://store.bblcdn.com/s2/default/e188c30806e84e2d9c13cc1b59315eed/FAC129.png"
+      },
+      "minimum": null,
+      "maximum": 100,
+      "productSkuPropertyList": [
+       {
+        "propertyKey": "Compatibility",
+        "propertyKeyId": "576292477481672705",
+        "propertyValueId": null,
+        "propertyValue": "H2C and H2C Laser",
+        "position": 1,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       },
+       {
+        "propertyKey": "Version",
+        "propertyKeyId": "576292477481672707",
+        "propertyValueId": null,
+        "propertyValue": "Left",
+        "position": 2,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       }
+      ],
+      "isSoldOut": true,
+      "eta": null,
+      "outOfStockMsg": "Sold Out",
+      "requiresNotify": 1,
+      "productSkuBuyAndGetVO": null,
+      "productSkuPreSale": null,
+      "saleTime": "0",
+      "addFlag": true,
+      "description": "",
+      "flashSaleVO": null,
+      "subProductSkuSimpleList": null,
+      "qryPromotionFlag": false,
+      "gradientDiscountSkus": null,
+      "gradientDiscountActivityId": null,
+      "quantityLimitType": 2,
+      "quantityLimitValue": "0",
+      "pointsInfo": {
+       "earnMultiple": 1.0,
+       "badgeOnPdp": false,
+       "endTime": null,
+       "ruleName": ""
+      },
+      "skuCode": null,
+      "priceExplanation": {
+       "shortLabel": "Was",
+       "explanation": "The median price this item was offered at on our store over at least 7 of the last 90 days, excluding promotional periods."
+      },
+      "imageLabels": null
+     }
+    ],
+    "productPropertyList": null,
+    "skillLevel": 0,
+    "skillTitle": null,
+    "printerTime": "",
+    "filamentUsed": "",
+    "colorCollectionList": [],
+    "promotionDescription": null,
+    "productExtraInfoVO": {
+     "gprsInfoTemplateVO": null,
+     "serviceGuaranteeList": [
+      {
+       "id": "741873833203789825",
+       "shortDesc": "Free Shipping on Eligible Orders",
+       "description": "<div>Filaments and other accessories: Purchases under $77: $8 shipping fee Purchases over $77: Free shipping Please check the <span style=\"color: #2dc26b;\"><a style=\"color: #2dc26b;\" href=\"https://au.store.bambulab.com/policies/shipping-policy\" target=\"_blank\" rel=\"noopener\">details</a></span></div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/c7387c8eebc5414aa62c212f61056ef7/Shipping.png"
+      },
+      {
+       "id": "741874713397182465",
+       "shortDesc": "30-Day Returns",
+       "description": "<div>Not satisfied with your purchase? Return your item within 30 days. See our <span style=\"color: #23a64e;\"><a style=\"color: #23a64e;\" href=\"https://au.store.bambulab.com/policies/shipping-policy\" target=\"_blank\" rel=\"noopener\">Return Policy</a></span> for details.</div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/ca97f1822b4b4e169c32250f1aa5d24e/30-day.png"
+      },
+      {
+       "id": "741875108019888129",
+       "shortDesc": "Lifetime Support",
+       "description": "<div>Questions about your order, shipping, or returns? Our team is here <span style=\"color: #23a64e;\"><a style=\"color: #23a64e;\" href=\"https://support.bambulab.com/liveChat\" target=\"_blank\" rel=\"noopener\">24/7 to help</a></span>.</div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/25bb96822b394bb1bf73db744b87cd68/lifetime_Support.png"
+      },
+      {
+       "id": "741878767133278209",
+       "shortDesc": "Secure Payment",
+       "description": "<div>To choose your desired payment method, please check <span style=\"color: #23a64e;\"><a style=\"color: #23a64e;\" href=\"https://au.store.bambulab.com/pages/payment-help\" target=\"_blank\" rel=\"noopener\">details</a></span>.</div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/355aa2e8bb094da183b4ff66b7d21a0d/secure_payment.png"
+      }
+     ],
+     "productVideoVOList": null,
+     "productFileList": null
+    },
+    "productDetailTemplateVO": null,
+    "subProductList": null,
+    "showMwModelIds": [],
+    "showMwModelPosition": 0,
+    "customButtonTitle": null,
+    "customButtonLink": null,
+    "paymentComponentPosition": 1,
+    "isFilament": false,
+    "currentAllIdRoute": "505981855982903296>581967534954635264",
+    "abGroup": 2,
+    "marketingDisplayAbGroup": 1,
+    "skuPromotionPointsSwitch": true,
+    "imageLabels": null
+   },
+   "detail_status": "ok"
+  },
+  {
+   "seoCode": "glue-stick-for-build-plate",
+   "name": "Glue Stick",
+   "discovery_sources": [
+    "search:PC"
+   ],
+   "discovery_metadata": [
+    {
+     "search_keyword": "PC",
+     "search_page": 1
+    }
+   ],
+   "detail": {
+    "id": "7734105735331",
+    "name": "Glue Stick",
+    "type": 1,
+    "subTitle": null,
+    "description": null,
+    "priceDescriptionList": [
+     "<div><span style=\"color: #ff0000; font-size: 15px; font-weight: bold; text-align: left; white-space: normal; background-color: #ffffff; float: none; display: inline;\">GST included.</span></div>"
+    ],
+    "seoCode": "glue-stick-for-build-plate",
+    "seoTitle": "Glue Stick for Build Plate",
+    "seoMetaDescription": "A Bambu glue stick provides suitable adhesion between the build plate and the model, and also it's formaldehyde-free. User Guide: Apply evenly to the cleaned build plate before printing and cover all print areas. Please wash the plate after printing has been completed. ",
+    "seoUrlHandle": "https://au.store.bambulab.com/products/glue-stick-for-build-plate",
+    "productFeaturesTitle": "Product Features",
+    "productFeatures": "",
+    "productFeaturesModuleList": [
+     {
+      "id": "733532335422021632",
+      "title": "Product Features",
+      "content": "",
+      "iconUrl": ""
+     }
+    ],
+    "orderInfoTitle": "Order Info",
+    "orderInfo": "<ul>\n<li>Order will be shipped out from AU warehouse in 1-3 business days once being processed.</li>\n<li>Free Shipping on orders over AUD$77 (excludes Printers, AMS, and Smoke Purifier). See our <a href=\"https://au.store.bambulab.com/policies/shipping-policy\" target=\"_blank\" rel=\"noopener\">Shipping Policy</a> for details.</li>\n</ul>",
+    "newFlag": 0,
+    "externalVideoTitle": null,
+    "externalVideoLinkList": [
+     ""
+    ],
+    "mediaFiles": [
+     {
+      "resourceFileId": "35306295165091",
+      "url": "https://store.bblcdn.com/041ec86a838544c492384a0dcf25b42f.png"
+     }
+    ],
+    "productSkuList": [
+     {
+      "id": "44669262790819",
+      "price": 6.99,
+      "discountPrice": null,
+      "discountOffText": null,
+      "mediaFile": {
+       "resourceFileId": "35306295165091",
+       "url": "https://store.bblcdn.com/041ec86a838544c492384a0dcf25b42f.png"
+      },
+      "minimum": null,
+      "maximum": 100,
+      "productSkuPropertyList": [
+       {
+        "propertyKey": "Compatibility",
+        "propertyKeyId": "10835212894371",
+        "propertyValueId": null,
+        "propertyValue": "All Series",
+        "position": 1,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       },
+       {
+        "propertyKey": "Items",
+        "propertyKeyId": "674447644937236481",
+        "propertyValueId": null,
+        "propertyValue": "1 pc",
+        "position": 2,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       }
+      ],
+      "isSoldOut": true,
+      "eta": "1797263999000",
+      "outOfStockMsg": "",
+      "requiresNotify": 1,
+      "productSkuBuyAndGetVO": null,
+      "productSkuPreSale": null,
+      "saleTime": "0",
+      "addFlag": true,
+      "description": null,
+      "flashSaleVO": null,
+      "subProductSkuSimpleList": null,
+      "qryPromotionFlag": false,
+      "gradientDiscountSkus": null,
+      "gradientDiscountActivityId": null,
+      "quantityLimitType": 2,
+      "quantityLimitValue": "0",
+      "pointsInfo": {
+       "earnMultiple": 1.0,
+       "badgeOnPdp": false,
+       "endTime": null,
+       "ruleName": ""
+      },
+      "skuCode": null,
+      "priceExplanation": {
+       "shortLabel": "Total Value",
+       "explanation": "Total price if purchased separately"
+      },
+      "imageLabels": null
+     },
+     {
+      "id": "674447644937236486",
+      "price": 13.98,
+      "discountPrice": 10.49,
+      "discountOffText": null,
+      "mediaFile": {
+       "resourceFileId": "674445062224171008",
+       "url": "https://store.bblcdn.com/s2/default/4ff45f9b9737469cb99b514a1ae0add7/SGL001-2.jpg"
+      },
+      "minimum": null,
+      "maximum": 100,
+      "productSkuPropertyList": [
+       {
+        "propertyKey": "Compatibility",
+        "propertyKeyId": "10835212894371",
+        "propertyValueId": null,
+        "propertyValue": "All Series",
+        "position": 1,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       },
+       {
+        "propertyKey": "Items",
+        "propertyKeyId": "674447644937236481",
+        "propertyValueId": null,
+        "propertyValue": "2 pcs",
+        "position": 2,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       }
+      ],
+      "isSoldOut": true,
+      "eta": "1797263999000",
+      "outOfStockMsg": "",
+      "requiresNotify": 1,
+      "productSkuBuyAndGetVO": null,
+      "productSkuPreSale": null,
+      "saleTime": "0",
+      "addFlag": true,
+      "description": "",
+      "flashSaleVO": null,
+      "subProductSkuSimpleList": null,
+      "qryPromotionFlag": false,
+      "gradientDiscountSkus": null,
+      "gradientDiscountActivityId": null,
+      "quantityLimitType": 2,
+      "quantityLimitValue": "0",
+      "pointsInfo": {
+       "earnMultiple": 1.0,
+       "badgeOnPdp": false,
+       "endTime": null,
+       "ruleName": ""
+      },
+      "skuCode": null,
+      "priceExplanation": {
+       "shortLabel": "Total Value",
+       "explanation": "Total price if purchased separately"
+      },
+      "imageLabels": null
+     },
+     {
+      "id": "674447644937236491",
+      "price": 27.96,
+      "discountPrice": 13.98,
+      "discountOffText": null,
+      "mediaFile": {
+       "resourceFileId": "674445061222260736",
+       "url": "https://store.bblcdn.com/s2/default/4a14570c700e4bb09cee242d25efca91/SGL001-4.jpg"
+      },
+      "minimum": null,
+      "maximum": 100,
+      "productSkuPropertyList": [
+       {
+        "propertyKey": "Compatibility",
+        "propertyKeyId": "10835212894371",
+        "propertyValueId": null,
+        "propertyValue": "All Series",
+        "position": 1,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       },
+       {
+        "propertyKey": "Items",
+        "propertyKeyId": "674447644937236481",
+        "propertyValueId": null,
+        "propertyValue": "4 pcs",
+        "position": 2,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       }
+      ],
+      "isSoldOut": true,
+      "eta": "1797263999000",
+      "outOfStockMsg": "",
+      "requiresNotify": 1,
+      "productSkuBuyAndGetVO": null,
+      "productSkuPreSale": null,
+      "saleTime": "0",
+      "addFlag": true,
+      "description": "",
+      "flashSaleVO": null,
+      "subProductSkuSimpleList": null,
+      "qryPromotionFlag": false,
+      "gradientDiscountSkus": null,
+      "gradientDiscountActivityId": null,
+      "quantityLimitType": 2,
+      "quantityLimitValue": "0",
+      "pointsInfo": {
+       "earnMultiple": 1.0,
+       "badgeOnPdp": false,
+       "endTime": null,
+       "ruleName": ""
+      },
+      "skuCode": null,
+      "priceExplanation": {
+       "shortLabel": "Total Value",
+       "explanation": "Total price if purchased separately"
+      },
+      "imageLabels": null
+     }
+    ],
+    "productPropertyList": null,
+    "skillLevel": 0,
+    "skillTitle": null,
+    "printerTime": "",
+    "filamentUsed": "",
+    "colorCollectionList": [],
+    "promotionDescription": null,
+    "productExtraInfoVO": {
+     "gprsInfoTemplateVO": null,
+     "serviceGuaranteeList": [
+      {
+       "id": "741873833203789825",
+       "shortDesc": "Free Shipping on Eligible Orders",
+       "description": "<div>Filaments and other accessories: Purchases under $77: $8 shipping fee Purchases over $77: Free shipping Please check the <span style=\"color: #2dc26b;\"><a style=\"color: #2dc26b;\" href=\"https://au.store.bambulab.com/policies/shipping-policy\" target=\"_blank\" rel=\"noopener\">details</a></span></div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/c7387c8eebc5414aa62c212f61056ef7/Shipping.png"
+      },
+      {
+       "id": "741874713397182465",
+       "shortDesc": "30-Day Returns",
+       "description": "<div>Not satisfied with your purchase? Return your item within 30 days. See our <span style=\"color: #23a64e;\"><a style=\"color: #23a64e;\" href=\"https://au.store.bambulab.com/policies/shipping-policy\" target=\"_blank\" rel=\"noopener\">Return Policy</a></span> for details.</div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/ca97f1822b4b4e169c32250f1aa5d24e/30-day.png"
+      },
+      {
+       "id": "741875108019888129",
+       "shortDesc": "Lifetime Support",
+       "description": "<div>Questions about your order, shipping, or returns? Our team is here <span style=\"color: #23a64e;\"><a style=\"color: #23a64e;\" href=\"https://support.bambulab.com/liveChat\" target=\"_blank\" rel=\"noopener\">24/7 to help</a></span>.</div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/25bb96822b394bb1bf73db744b87cd68/lifetime_Support.png"
+      },
+      {
+       "id": "741878767133278209",
+       "shortDesc": "Secure Payment",
+       "description": "<div>To choose your desired payment method, please check <span style=\"color: #23a64e;\"><a style=\"color: #23a64e;\" href=\"https://au.store.bambulab.com/pages/payment-help\" target=\"_blank\" rel=\"noopener\">details</a></span>.</div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/355aa2e8bb094da183b4ff66b7d21a0d/secure_payment.png"
+      }
+     ],
+     "productVideoVOList": null,
+     "productFileList": null
+    },
+    "productDetailTemplateVO": null,
+    "subProductList": null,
+    "showMwModelIds": [],
+    "showMwModelPosition": 0,
+    "customButtonTitle": null,
+    "customButtonLink": null,
+    "paymentComponentPosition": 1,
+    "isFilament": false,
+    "currentAllIdRoute": "505981855982903296>505982282208075776>505982838242762752",
+    "abGroup": 2,
+    "marketingDisplayAbGroup": 1,
+    "skuPromotionPointsSwitch": true,
+    "imageLabels": null
+   },
+   "detail_status": "ok"
+  },
+  {
+   "seoCode": "m1-6-socket-head-cap-machine-screws-shcs-1",
+   "name": "M1.6 Socket Head Cap Machine Screws (SHCS)",
+   "discovery_sources": [
+    "search:PC"
+   ],
+   "discovery_metadata": [
+    {
+     "search_keyword": "PC",
+     "search_page": 8
+    }
+   ],
+   "detail": {
+    "id": "8416650461347",
+    "name": "M1.6 Socket Head Cap Machine Screws (SHCS)",
+    "type": 1,
+    "subTitle": null,
+    "description": null,
+    "priceDescriptionList": [
+     "<div><span style=\"color: #ff0000; font-size: 15px; font-weight: bold; text-align: left; white-space: normal; background-color: #ffffff; float: none; display: inline;\">GST included.</span></div>"
+    ],
+    "seoCode": "m1-6-socket-head-cap-machine-screws-shcs-1",
+    "seoTitle": "M1.6 Socket Head Cap Machine Screws (SHCS)",
+    "seoMetaDescription": "Easily get the parts you need and focus on creating! M3 Carbon Steel SHCS Machine Screw (20PCS), 4.8 Strength grade, Full thread series, Orders can be placed at Maker's Supply.",
+    "seoUrlHandle": "https://au.store.bambulab.com/products/m1-6-socket-head-cap-machine-screws-shcs-1",
+    "productFeaturesTitle": "Important Notices",
+    "productFeatures": null,
+    "productFeaturesModuleList": [
+     {
+      "id": "733532340228694022",
+      "title": "Important Notices",
+      "content": null,
+      "iconUrl": null
+     }
+    ],
+    "orderInfoTitle": "Order Info",
+    "orderInfo": "<ul><li>Order will be shipped out from AU warehouse in 1-3 business days once being processed.</li><li>Free Shipping on orders over AUD$77 (excludes Printers, AMS, and Smoke Purifier). See our <a href=\"https://au.store.bambulab.com/policies/shipping-policy\" target=\"_blank\" rel=\"noopener\">Shipping Policy</a> for details.</li></ul>",
+    "newFlag": 0,
+    "externalVideoTitle": null,
+    "externalVideoLinkList": [],
+    "mediaFiles": [
+     {
+      "resourceFileId": "38966958555299",
+      "url": "https://store.bblcdn.com/6403f9a31fbd4d2ebc32aec9166d2151.png"
+     }
+    ],
+    "productSkuList": [
+     {
+      "id": "44547111157923",
+      "price": 2.25,
+      "discountPrice": null,
+      "discountOffText": null,
+      "mediaFile": {
+       "resourceFileId": "38966958588067",
+       "url": "https://store.bblcdn.com/5db14180723c454f95070d407176fe54.png"
+      },
+      "minimum": null,
+      "maximum": 100,
+      "productSkuPropertyList": [
+       {
+        "propertyKey": "Size",
+        "propertyKeyId": "10770156224675",
+        "propertyValueId": null,
+        "propertyValue": "M1.6x4 SHCS Machine Screw (20PCS) - AA021",
+        "position": 1,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       }
+      ],
+      "isSoldOut": false,
+      "eta": null,
+      "outOfStockMsg": "",
+      "requiresNotify": 1,
+      "productSkuBuyAndGetVO": null,
+      "productSkuPreSale": null,
+      "saleTime": "0",
+      "addFlag": true,
+      "description": null,
+      "flashSaleVO": null,
+      "subProductSkuSimpleList": null,
+      "qryPromotionFlag": false,
+      "gradientDiscountSkus": null,
+      "gradientDiscountActivityId": null,
+      "quantityLimitType": 2,
+      "quantityLimitValue": "90",
+      "pointsInfo": {
+       "earnMultiple": 1.0,
+       "badgeOnPdp": false,
+       "endTime": null,
+       "ruleName": ""
+      },
+      "skuCode": null,
+      "priceExplanation": {
+       "shortLabel": "Was",
+       "explanation": "The median price this item was offered at on our store over at least 7 of the last 90 days, excluding promotional periods."
+      },
+      "imageLabels": null
+     }
+    ],
+    "productPropertyList": [
+     {
+      "propertyKey": "Size",
+      "propertyKeyId": "10770156224675",
+      "productPropertyValueList": [
+       {
+        "id": "506319849110728704",
+        "value": "M1.6x4 SHCS Machine Screw (20PCS) - AA021",
+        "newFlag": 0,
+        "selectedDefault": 0,
+        "colorUrl": null,
+        "propertyValueMediaFile": null,
+        "tag": null
+       }
+      ],
+      "position": 1,
+      "type": 1,
+      "title": null,
+      "introduction": null,
+      "explanation": null
+     }
+    ],
+    "skillLevel": null,
+    "skillTitle": null,
+    "printerTime": null,
+    "filamentUsed": null,
+    "colorCollectionList": [],
+    "promotionDescription": null,
+    "productExtraInfoVO": {
+     "gprsInfoTemplateVO": null,
+     "serviceGuaranteeList": [
+      {
+       "id": "741873833203789825",
+       "shortDesc": "Free Shipping on Eligible Orders",
+       "description": "<div>Filaments and other accessories: Purchases under $77: $8 shipping fee Purchases over $77: Free shipping Please check the <span style=\"color: #2dc26b;\"><a style=\"color: #2dc26b;\" href=\"https://au.store.bambulab.com/policies/shipping-policy\" target=\"_blank\" rel=\"noopener\">details</a></span></div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/c7387c8eebc5414aa62c212f61056ef7/Shipping.png"
+      },
+      {
+       "id": "741874713397182465",
+       "shortDesc": "30-Day Returns",
+       "description": "<div>Not satisfied with your purchase? Return your item within 30 days. See our <span style=\"color: #23a64e;\"><a style=\"color: #23a64e;\" href=\"https://au.store.bambulab.com/policies/shipping-policy\" target=\"_blank\" rel=\"noopener\">Return Policy</a></span> for details.</div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/ca97f1822b4b4e169c32250f1aa5d24e/30-day.png"
+      },
+      {
+       "id": "741875108019888129",
+       "shortDesc": "Lifetime Support",
+       "description": "<div>Questions about your order, shipping, or returns? Our team is here <span style=\"color: #23a64e;\"><a style=\"color: #23a64e;\" href=\"https://support.bambulab.com/liveChat\" target=\"_blank\" rel=\"noopener\">24/7 to help</a></span>.</div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/25bb96822b394bb1bf73db744b87cd68/lifetime_Support.png"
+      },
+      {
+       "id": "741878767133278209",
+       "shortDesc": "Secure Payment",
+       "description": "<div>To choose your desired payment method, please check <span style=\"color: #23a64e;\"><a style=\"color: #23a64e;\" href=\"https://au.store.bambulab.com/pages/payment-help\" target=\"_blank\" rel=\"noopener\">details</a></span>.</div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/355aa2e8bb094da183b4ff66b7d21a0d/secure_payment.png"
+      }
+     ],
+     "productVideoVOList": null,
+     "productFileList": null
+    },
+    "productDetailTemplateVO": null,
+    "subProductList": null,
+    "showMwModelIds": [],
+    "showMwModelPosition": 0,
+    "customButtonTitle": null,
+    "customButtonLink": null,
+    "paymentComponentPosition": 1,
+    "isFilament": false,
+    "currentAllIdRoute": "505981856607854592>505982299698323456>505982883994230784",
+    "abGroup": 2,
+    "marketingDisplayAbGroup": 1,
+    "skuPromotionPointsSwitch": true,
+    "imageLabels": null
+   },
+   "detail_status": "ok"
+  },
+  {
+   "seoCode": "p1s",
+   "name": "Bambu Lab P1S 3D Printer",
+   "discovery_sources": [
+    "navigation",
+    "search:printer",
+    "search:AMS"
+   ],
+   "discovery_metadata": [
+    {
+     "link": "/products/p1s?from=navigation",
+     "label": "Bambu Lab P1S",
+     "description": "Enclosed for Advanced Filaments",
+     "imageUrl": "https://store.bblcdn.com/s2/default/2b95f552e3d6411dadbf005d48f5e38f/Product-5.jpg",
+     "seoCode": null
+    },
+    {
+     "search_keyword": "printer",
+     "search_page": 1
+    },
+    {
+     "search_keyword": "AMS",
+     "search_page": 6
+    }
+   ],
+   "detail": {
+    "id": "8047454650531",
+    "name": "Bambu Lab P1S 3D Printer",
+    "type": 1,
+    "subTitle": null,
+    "description": null,
+    "priceDescriptionList": [
+     "<div><span style=\"color: #000000; font-size: 15px; text-align: left; white-space: normal; background-color: #ffffff; float: none; display: inline;\">GST included.</span></div>\n<div>&nbsp;</div>\n<div>\n<p><span style=\"color: #e03e2d;\"><strong>Extend Black Friday Price</strong></span></p>\n<p>&nbsp;</p>\n<p><span style=\"color: #e03e2d; font-size: 15px; font-weight: bold; text-align: left; white-space: normal; background-color: #ffffff; float: none; display: inline;\"><strong><span style=\"font-size: 15px; text-align: left; white-space: normal; background-color: #ffffff; float: none; display: inline;\"><span style=\"white-space: pre;\" data-eleid=\"10\">Upgrade to <a href=\"https://au.store.bambulab.com/products/p1s?from=navigation&amp;id=731390010220240910\">AMS 2 Pro Combo</a> - better value with active filament drying, check </span><a style=\"color: #e03e2d;\" href=\"../../../products/ams-2-pro\" target=\"_blank\" rel=\"noopener\"><span style=\"text-decoration: underline;\"><span style=\"white-space: pre;\" data-eleid=\"11\">details</span></span></a><span style=\"white-space: pre;\" data-eleid=\"11\">.</span></span></strong></span></p>\n</div>\n<div><span style=\"color: #000000;\"><strong><span style=\"font-size: 15px; text-align: left; white-space: normal; background-color: #ffffff; float: none; display: inline;\">&nbsp;</span></strong></span></div>"
+    ],
+    "seoCode": "p1s",
+    "seoTitle": "Bambu Lab P1S | 3D Printer with Enclosure and Filter",
+    "seoMetaDescription": "Bambu Lab P1S is a fully enclosed 3D printer with fans and carbon filters for advanced filaments and odor reduction. Perfect for printing ABS and other high-temp filaments.",
+    "seoUrlHandle": "https://au.store.bambulab.com/products/p1s",
+    "productFeaturesTitle": "Product Features",
+    "productFeatures": null,
+    "productFeaturesModuleList": [
+     {
+      "id": "733532337229766659",
+      "title": "Product Features",
+      "content": "<ul style=\"-webkit-font-smoothing: antialiased; margin: 0px; padding: 0px; list-style-position: inside; color: #1c1b1b; font-family: 'Univers Next', sans-serif; font-size: 15px; box-sizing: border-box !important;\">\n<li style=\"box-sizing: border-box !important; -webkit-font-smoothing: antialiased;\">Works right out of the box, set up in 15 minutes</li>\n<li style=\"box-sizing: border-box !important; -webkit-font-smoothing: antialiased;\">Well-polished hardware and software</li>\n<li style=\"box-sizing: border-box !important; -webkit-font-smoothing: antialiased;\">Enclosed-body for high-temperature filament printing</li>\n<li style=\"box-sizing: border-box !important; -webkit-font-smoothing: antialiased;\">Up to 16-color printing with AMS</li>\n<li style=\"box-sizing: border-box !important; -webkit-font-smoothing: antialiased;\">Up to 20000 mm/s&sup2; acceleration, prints a benchy in 18min</li>\n<li style=\"box-sizing: border-box !important; -webkit-font-smoothing: antialiased;\">Built-in camera for remote monitoring and timelapse</li>\n<li>The AMS 2 Pro is compatible with X1/P1 series printers for multi-material printing.&nbsp;</li>\n</ul>\n<p style=\"margin-bottom: 15px;\">&nbsp;</p>\n<p><span style=\"color: #000000;\">*&nbsp; &nbsp; &nbsp; <span style=\"color: #000000; margin-left: -1rem;\">Cybersecurity compliant with EU RED Article 3.3(d)(e) and ETSI EN 303 645 V2.1.1:2020.<span style=\"text-decoration: underline;\"><a style=\"color: #000000; text-decoration: underline;\" contenteditable=\"false\" href=\"https://bambulab.com/en/trust-center/certification\" target=\"_blank\" rel=\"noopener\" data-eleid=\"9\" data-lark-is-custom=\"true\" data-lark-link=\"true\"> Learn more</a></span>.</span></span></p>",
+      "iconUrl": ""
+     }
+    ],
+    "orderInfoTitle": "Order Info",
+    "orderInfo": "<ul style=\"margin: 0px; padding-left: 0px; list-style-position: inside;\">\n<li style=\"box-sizing: border-box !important; -webkit-font-smoothing: antialiased;\">Order will be shipped out from AU warehouse in 1-3 business days once being processed.</li>\n<li style=\"box-sizing: border-box !important; -webkit-font-smoothing: antialiased;\">Shipping rates vary by locations. See our&nbsp;<a style=\"-webkit-font-smoothing: antialiased; color: #00ae42; box-sizing: border-box !important;\" href=\"https://au.store.bambulab.com/policies/shipping-policy\" target=\"_blank\" rel=\"noopener\">Shipping Policy</a>&nbsp;for details.</li>\n</ul>",
+    "newFlag": 0,
+    "externalVideoTitle": "Explore More About P1S",
+    "externalVideoLinkList": [
+     "https://www.youtube.com/embed/0MBU8jGLMdo?si=tkV3iOueS7v0ggs8",
+     "https://www.youtube.com/embed/218A2pAI5Z8?si=n87ySL_juP8PQjSE",
+     "https://www.youtube.com/embed/-WvDAuWZJUg?si=KSU3ihvzJqNjiY_Q",
+     "https://www.youtube.com/embed/wjvQPlbLt-c?si=qvZnV0y_R0VTDvFX",
+     "https://www.youtube.com/embed/GuLsPNAO7EA?si=iwNT7KGTXwb03ndV",
+     "https://www.youtube.com/embed/4biQHOACrIY?si=2qZ4zJ1AcQ352Pww"
+    ],
+    "mediaFiles": [
+     {
+      "resourceFileId": "804188088464048128",
+      "url": "https://store.bblcdn.com/s2/default/fb6cf5dae0a04362a91faaa9647e74a0/P1S.jpg"
+     }
+    ],
+    "productSkuList": [
+     {
+      "id": "731390010220240902",
+      "price": 599.0,
+      "discountPrice": 549.0,
+      "discountOffText": null,
+      "mediaFile": {
+       "resourceFileId": "804188088464048128",
+       "url": "https://store.bblcdn.com/s2/default/fb6cf5dae0a04362a91faaa9647e74a0/P1S.jpg"
+      },
+      "minimum": null,
+      "maximum": 5,
+      "productSkuPropertyList": [
+       {
+        "propertyKey": "Variant",
+        "propertyKeyId": "10342159843491",
+        "propertyValueId": null,
+        "propertyValue": "P1S",
+        "position": 1,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       }
+      ],
+      "isSoldOut": false,
+      "eta": null,
+      "outOfStockMsg": "",
+      "requiresNotify": 1,
+      "productSkuBuyAndGetVO": null,
+      "productSkuPreSale": null,
+      "saleTime": "0",
+      "addFlag": true,
+      "description": "",
+      "flashSaleVO": null,
+      "subProductSkuSimpleList": null,
+      "qryPromotionFlag": false,
+      "gradientDiscountSkus": null,
+      "gradientDiscountActivityId": null,
+      "quantityLimitType": 1,
+      "quantityLimitValue": "5",
+      "pointsInfo": {
+       "earnMultiple": 1.0,
+       "badgeOnPdp": false,
+       "endTime": null,
+       "ruleName": ""
+      },
+      "skuCode": null,
+      "priceExplanation": {
+       "shortLabel": "Was",
+       "explanation": "The median price this item was offered at on our store over at least 7 of the last 90 days, excluding promotional periods."
+      },
+      "imageLabels": null
+     },
+     {
+      "id": "731390010220240906",
+      "price": 829.0,
+      "discountPrice": 729.0,
+      "discountOffText": null,
+      "mediaFile": {
+       "resourceFileId": "804188161847590912",
+       "url": "https://store.bblcdn.com/s2/default/1a0a0875daa14d5bac04c3f4e8278af4/P1SC.jpg"
+      },
+      "minimum": null,
+      "maximum": 5,
+      "productSkuPropertyList": [
+       {
+        "propertyKey": "Variant",
+        "propertyKeyId": "10342159843491",
+        "propertyValueId": null,
+        "propertyValue": "P1S AMS Combo",
+        "position": 1,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       }
+      ],
+      "isSoldOut": false,
+      "eta": null,
+      "outOfStockMsg": "",
+      "requiresNotify": 1,
+      "productSkuBuyAndGetVO": null,
+      "productSkuPreSale": null,
+      "saleTime": "0",
+      "addFlag": true,
+      "description": "",
+      "flashSaleVO": null,
+      "subProductSkuSimpleList": null,
+      "qryPromotionFlag": false,
+      "gradientDiscountSkus": null,
+      "gradientDiscountActivityId": null,
+      "quantityLimitType": 1,
+      "quantityLimitValue": "5",
+      "pointsInfo": {
+       "earnMultiple": 1.0,
+       "badgeOnPdp": false,
+       "endTime": null,
+       "ruleName": ""
+      },
+      "skuCode": null,
+      "priceExplanation": {
+       "shortLabel": "Was",
+       "explanation": "The median price this item was offered at on our store over at least 7 of the last 90 days, excluding promotional periods."
+      },
+      "imageLabels": null
+     },
+     {
+      "id": "731390010220240910",
+      "price": 899.0,
+      "discountPrice": 799.0,
+      "discountOffText": null,
+      "mediaFile": {
+       "resourceFileId": "804188161835008000",
+       "url": "https://store.bblcdn.com/s2/default/ef6b54a0c43e481b97908f2ec3813969/P1SC2.jpg"
+      },
+      "minimum": null,
+      "maximum": 5,
+      "productSkuPropertyList": [
+       {
+        "propertyKey": "Variant",
+        "propertyKeyId": "10342159843491",
+        "propertyValueId": null,
+        "propertyValue": "P1S AMS 2 Combo",
+        "position": 1,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       }
+      ],
+      "isSoldOut": false,
+      "eta": null,
+      "outOfStockMsg": "",
+      "requiresNotify": 1,
+      "productSkuBuyAndGetVO": null,
+      "productSkuPreSale": null,
+      "saleTime": "0",
+      "addFlag": true,
+      "description": "",
+      "flashSaleVO": null,
+      "subProductSkuSimpleList": null,
+      "qryPromotionFlag": false,
+      "gradientDiscountSkus": null,
+      "gradientDiscountActivityId": null,
+      "quantityLimitType": 1,
+      "quantityLimitValue": "5",
+      "pointsInfo": {
+       "earnMultiple": 1.0,
+       "badgeOnPdp": false,
+       "endTime": null,
+       "ruleName": ""
+      },
+      "skuCode": null,
+      "priceExplanation": {
+       "shortLabel": "Was",
+       "explanation": "The median price this item was offered at on our store over at least 7 of the last 90 days, excluding promotional periods."
+      },
+      "imageLabels": null
+     }
+    ],
+    "productPropertyList": null,
+    "skillLevel": 0,
+    "skillTitle": null,
+    "printerTime": "",
+    "filamentUsed": "",
+    "colorCollectionList": [],
+    "promotionDescription": null,
+    "productExtraInfoVO": {
+     "gprsInfoTemplateVO": null,
+     "serviceGuaranteeList": [
+      {
+       "id": "741869730897825792",
+       "shortDesc": "Free Shipping",
+       "description": "<div>Orders for certain 3D printers and AMS products (AMS, AMS 2 Pro, AMS Lite, AMS HT) placed through the AU Store will qualify for free shipping. Please check the <span style=\"color: #2dc26b;\"><a style=\"color: #2dc26b;\" href=\"https://au.store.bambulab.com/policies/shipping-policy\" target=\"_blank\" rel=\"noopener\">details</a></span></div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/1de78cd3eb4c4b44b857d9251ba623f2/Shipping.png"
+      },
+      {
+       "id": "741866582678409216",
+       "shortDesc": "30-Day Price Protection",
+       "description": "<div>No worries about price drops &mdash; if our store price drops within 30 days, we'll<span style=\"color: #23a64e;\"> <a style=\"color: #23a64e;\" href=\"https://au.store.bambulab.com/policy/pages/price-protection-policy\" target=\"_blank\" rel=\"noopener\">credit you the difference</a></span>.&nbsp;</div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/7417a9b1454a4373969fdb8f422ecd61/XXday_price_match.png"
+      },
+      {
+       "id": "741866886568144896",
+       "shortDesc": "30-Day Returns",
+       "description": "<div>Not satisfied with your purchase? Return your item within 30 days. See our <span style=\"color: #23a64e;\"><a style=\"color: #23a64e;\" href=\"https://au.store.bambulab.com/policies/refund-policy\" target=\"_blank\" rel=\"noopener\">Return Policy</a></span> for details.</div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/ca97f1822b4b4e169c32250f1aa5d24e/30-day.png"
+      },
+      {
+       "id": "741867211184029696",
+       "shortDesc": "1-Year Warranty",
+       "description": "<div>All printers are covered by our 1-year <span style=\"color: #23a64e;\"><a style=\"color: #23a64e;\" href=\"https://bambulab.com/en/policies/warranty\" target=\"_blank\" rel=\"noopener\">warranty</a></span>. If any manufacturing issue arises, we're here to help.</div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/a2513048bae04c3d8f26677e66feecc9/1year_warranty.png"
+      }
+     ],
+     "productVideoVOList": null,
+     "productFileList": null
+    },
+    "productDetailTemplateVO": null,
+    "subProductList": null,
+    "showMwModelIds": [],
+    "showMwModelPosition": 0,
+    "customButtonTitle": null,
+    "customButtonLink": null,
+    "paymentComponentPosition": 1,
+    "isFilament": false,
+    "currentAllIdRoute": "505981854011580416>505982266764648448>505982798371708928",
+    "abGroup": 2,
+    "marketingDisplayAbGroup": 1,
+    "skuPromotionPointsSwitch": true,
+    "imageLabels": null
+   },
+   "detail_status": "ok"
+  },
+  {
+   "seoCode": "bambu-cmyk-backlight-board",
+   "name": "Bambu CMYK LED Backlight Board",
+   "discovery_sources": [
+    "navigation",
+    "navigation_seoCode",
+    "search:PC"
+   ],
+   "discovery_metadata": [
+    {
+     "link": "/products/bambu-cmyk-backlight-board",
+     "label": "CMYK LED Backlight Board",
+     "description": null,
+     "imageUrl": "https://store.bblcdn.com/1026d7f305684b8ea294d2ed604fbc51.jpg",
+     "seoCode": "bambu-cmyk-backlight-board"
+    },
+    {
+     "link": "/products/bambu-cmyk-backlight-board",
+     "label": "CMYK LED Backlight Board"
+    },
+    {
+     "link": "/products/bambu-cmyk-backlight-board",
+     "label": "Bambu CMYK LED Backlight Board",
+     "description": null,
+     "imageUrl": "https://store.bblcdn.com/1026d7f305684b8ea294d2ed604fbc51.jpg",
+     "seoCode": "bambu-cmyk-backlight-board"
+    },
+    {
+     "link": "/products/bambu-cmyk-backlight-board",
+     "label": "Bambu CMYK LED Backlight Board"
+    },
+    {
+     "search_keyword": "PC",
+     "search_page": 8
+    }
+   ],
+   "detail": {
+    "id": "8046866825379",
+    "name": "Bambu CMYK LED Backlight Board",
+    "type": 1,
+    "subTitle": null,
+    "description": null,
+    "priceDescriptionList": [
+     "<div style=\"display: flex; align-items: center; gap: 16px; min-width: 0; font-weight: 500; color: #f64d00;\"><span style=\"flex: 1; min-width: 0;\">Mix &amp; Match for max savings.</span> <a style=\"display: flex; flex-shrink: 0; align-items: center; gap: 4px; color: #f64d00; text-decoration: none;\" href=\"../../../pages/promotions/MakersSupplyPartsBulkSale\" target=\"_blank\" rel=\"noopener\"> Add more <svg width=\"9\" height=\"16\" viewbox=\"0 0 9 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"> <path d=\"M2.5 4.5L6.3 8L2.5 11.5\" stroke=\"currentColor\" stroke-linecap=\"round\"></path> </svg> </a></div>"
+    ],
+    "seoCode": "bambu-cmyk-backlight-board",
+    "seoTitle": "Bambu CMYK LED Backlight Board",
+    "seoMetaDescription": "Product Information Size 156 mm*120 mm 144 mm*108 mm (Light Bead Aera) Light Type LED Power Source Corded Electric Power Port Type USB-C Light Color White Bead Count 99 Wattage 5W Temperature during Operation 70 ℃ Weight 59g Download Frame and Light Guide Plate.",
+    "seoUrlHandle": "https://au.store.bambulab.com/products/bambu-cmyk-backlight-board",
+    "productFeaturesTitle": "Important Notices",
+    "productFeatures": "",
+    "productFeaturesModuleList": [
+     {
+      "id": "733532337229766656",
+      "title": "Important Notices",
+      "content": "",
+      "iconUrl": null
+     }
+    ],
+    "orderInfoTitle": "Order Info",
+    "orderInfo": "<ul><li>Order will be shipped out from AU warehouse in 1-3 business days once being processed.</li><li>Free Shipping on orders over AUD$77 (excludes Printers, AMS, and Smoke Purifier). See our <a href=\"https://au.store.bambulab.com/policies/shipping-policy\" target=\"_blank\" rel=\"noopener\">Shipping Policy</a> for details.</li></ul>",
+    "newFlag": 0,
+    "externalVideoTitle": null,
+    "externalVideoLinkList": [
+     ""
+    ],
+    "mediaFiles": [
+     {
+      "resourceFileId": "37579449368739",
+      "url": "https://store.bblcdn.com/1026d7f305684b8ea294d2ed604fbc51.jpg"
+     }
+    ],
+    "productSkuList": [
+     {
+      "id": "44440948408483",
+      "price": 14.99,
+      "discountPrice": null,
+      "discountOffText": null,
+      "mediaFile": {
+       "resourceFileId": "37579449368739",
+       "url": "https://store.bblcdn.com/1026d7f305684b8ea294d2ed604fbc51.jpg"
+      },
+      "minimum": null,
+      "maximum": 100,
+      "productSkuPropertyList": [
+       {
+        "propertyKey": "Size",
+        "propertyKeyId": "10719415304355",
+        "propertyValueId": null,
+        "propertyValue": "CMYK LED Backlight Board (1pcs) - FAZ007",
+        "position": 1,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       }
+      ],
+      "isSoldOut": false,
+      "eta": null,
+      "outOfStockMsg": "",
+      "requiresNotify": 1,
+      "productSkuBuyAndGetVO": null,
+      "productSkuPreSale": null,
+      "saleTime": "0",
+      "addFlag": true,
+      "description": null,
+      "flashSaleVO": null,
+      "subProductSkuSimpleList": null,
+      "qryPromotionFlag": false,
+      "gradientDiscountSkus": null,
+      "gradientDiscountActivityId": null,
+      "quantityLimitType": 1,
+      "quantityLimitValue": "100",
+      "pointsInfo": {
+       "earnMultiple": 1.0,
+       "badgeOnPdp": false,
+       "endTime": null,
+       "ruleName": ""
+      },
+      "skuCode": null,
+      "priceExplanation": {
+       "shortLabel": "Was",
+       "explanation": "The median price this item was offered at on our store over at least 7 of the last 90 days, excluding promotional periods."
+      },
+      "imageLabels": null
+     }
+    ],
+    "productPropertyList": [
+     {
+      "propertyKey": "Size",
+      "propertyKeyId": "10719415304355",
+      "productPropertyValueList": [
+       {
+        "id": "506320215327993856",
+        "value": "CMYK LED Backlight Board (1pcs) - FAZ007",
+        "newFlag": 0,
+        "selectedDefault": 0,
+        "colorUrl": null,
+        "propertyValueMediaFile": null,
+        "tag": null
+       }
+      ],
+      "position": 1,
+      "type": 1,
+      "title": null,
+      "introduction": null,
+      "explanation": null
+     }
+    ],
+    "skillLevel": 0,
+    "skillTitle": null,
+    "printerTime": "",
+    "filamentUsed": "",
+    "colorCollectionList": [],
+    "promotionDescription": null,
+    "productExtraInfoVO": {
+     "gprsInfoTemplateVO": null,
+     "serviceGuaranteeList": [
+      {
+       "id": "741873833203789825",
+       "shortDesc": "Free Shipping on Eligible Orders",
+       "description": "<div>Filaments and other accessories: Purchases under $77: $8 shipping fee Purchases over $77: Free shipping Please check the <span style=\"color: #2dc26b;\"><a style=\"color: #2dc26b;\" href=\"https://au.store.bambulab.com/policies/shipping-policy\" target=\"_blank\" rel=\"noopener\">details</a></span></div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/c7387c8eebc5414aa62c212f61056ef7/Shipping.png"
+      },
+      {
+       "id": "741874713397182465",
+       "shortDesc": "30-Day Returns",
+       "description": "<div>Not satisfied with your purchase? Return your item within 30 days. See our <span style=\"color: #23a64e;\"><a style=\"color: #23a64e;\" href=\"https://au.store.bambulab.com/policies/shipping-policy\" target=\"_blank\" rel=\"noopener\">Return Policy</a></span> for details.</div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/ca97f1822b4b4e169c32250f1aa5d24e/30-day.png"
+      },
+      {
+       "id": "741875108019888129",
+       "shortDesc": "Lifetime Support",
+       "description": "<div>Questions about your order, shipping, or returns? Our team is here <span style=\"color: #23a64e;\"><a style=\"color: #23a64e;\" href=\"https://support.bambulab.com/liveChat\" target=\"_blank\" rel=\"noopener\">24/7 to help</a></span>.</div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/25bb96822b394bb1bf73db744b87cd68/lifetime_Support.png"
+      },
+      {
+       "id": "741878767133278209",
+       "shortDesc": "Secure Payment",
+       "description": "<div>To choose your desired payment method, please check <span style=\"color: #23a64e;\"><a style=\"color: #23a64e;\" href=\"https://au.store.bambulab.com/pages/payment-help\" target=\"_blank\" rel=\"noopener\">details</a></span>.</div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/355aa2e8bb094da183b4ff66b7d21a0d/secure_payment.png"
+      }
+     ],
+     "productVideoVOList": null,
+     "productFileList": null
+    },
+    "productDetailTemplateVO": null,
+    "subProductList": null,
+    "showMwModelIds": [],
+    "showMwModelPosition": 0,
+    "customButtonTitle": null,
+    "customButtonLink": null,
+    "paymentComponentPosition": 1,
+    "isFilament": true,
+    "currentAllIdRoute": "505981856607854592>505982300327469056>505982893070704640",
+    "abGroup": 2,
+    "marketingDisplayAbGroup": 1,
+    "skuPromotionPointsSwitch": true,
+    "imageLabels": null
+   },
+   "detail_status": "ok"
+  },
+  {
+   "seoCode": "bambu-reusable-spool",
+   "name": "Bambu Reusable Spool",
+   "discovery_sources": [
+    "navigation",
+    "navigation_seoCode",
+    "search:filament"
+   ],
+   "discovery_metadata": [
+    {
+     "link": "/products/bambu-reusable-spool",
+     "label": "Reusable Spool",
+     "description": null,
+     "imageUrl": "https://store.bblcdn.com/s2/default/589f24b36a934c11965435d856df3757/Frame_1123863156.png",
+     "seoCode": "bambu-reusable-spool"
+    },
+    {
+     "link": "/products/bambu-reusable-spool",
+     "label": "Reusable Spool"
+    },
+    {
+     "search_keyword": "filament",
+     "search_page": 2
+    }
+   ],
+   "detail": {
+    "id": "625111998341681152",
+    "name": "Bambu Reusable Spool",
+    "type": 1,
+    "subTitle": "",
+    "description": null,
+    "priceDescriptionList": [
+     "<div>GST included.</div>"
+    ],
+    "seoCode": "bambu-reusable-spool",
+    "seoTitle": "Bambu Reusable Spool",
+    "seoMetaDescription": "",
+    "seoUrlHandle": "https://au.store.bambulab.com/products/bambu-reusable-spool",
+    "productFeaturesTitle": "Product Features",
+    "productFeatures": "",
+    "productFeaturesModuleList": [
+     {
+      "id": "733532347602280457",
+      "title": "Product Features",
+      "content": "",
+      "iconUrl": ""
+     }
+    ],
+    "orderInfoTitle": "Order Info",
+    "orderInfo": "<ul>\n<li>Order will be shipped out from AU warehouse in 1-3 business days once being processed.</li>\n<li>Free Shipping on orders over AUD$77 (excludes Printers, AMS, and Smoke Purifier). See our <a href=\"https://au.store.bambulab.com/policies/shipping-policy\" target=\"_blank\" rel=\"noopener\">Shipping Policy</a> for details.</li>\n</ul>",
+    "newFlag": 0,
+    "externalVideoTitle": "",
+    "externalVideoLinkList": [
+     ""
+    ],
+    "mediaFiles": [
+     {
+      "resourceFileId": "625110892645978112",
+      "url": "https://store.bblcdn.com/s2/default/589f24b36a934c11965435d856df3757/Frame_1123863156.png"
+     }
+    ],
+    "productSkuList": [
+     {
+      "id": "625111998354264067",
+      "price": 16.99,
+      "discountPrice": null,
+      "discountOffText": null,
+      "mediaFile": {
+       "resourceFileId": "625110883074318336",
+       "url": "https://store.bblcdn.com/s2/default/04e3e02c0f864ac6b5795a060d40c6a7/a-zA-z0-9.11.png"
+      },
+      "minimum": null,
+      "maximum": 100,
+      "productSkuPropertyList": [
+       {
+        "propertyKey": "Type",
+        "propertyKeyId": "625111998354264064",
+        "propertyValueId": null,
+        "propertyValue": "Low Temp (≤70°C)",
+        "position": 1,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       }
+      ],
+      "isSoldOut": false,
+      "eta": null,
+      "outOfStockMsg": "",
+      "requiresNotify": 1,
+      "productSkuBuyAndGetVO": null,
+      "productSkuPreSale": null,
+      "saleTime": "0",
+      "addFlag": true,
+      "description": "",
+      "flashSaleVO": null,
+      "subProductSkuSimpleList": null,
+      "qryPromotionFlag": false,
+      "gradientDiscountSkus": null,
+      "gradientDiscountActivityId": null,
+      "quantityLimitType": 1,
+      "quantityLimitValue": "100",
+      "pointsInfo": {
+       "earnMultiple": 1.0,
+       "badgeOnPdp": false,
+       "endTime": null,
+       "ruleName": ""
+      },
+      "skuCode": null,
+      "priceExplanation": {
+       "shortLabel": "Was",
+       "explanation": "The median price this item was offered at on our store over at least 7 of the last 90 days, excluding promotional periods."
+      },
+      "imageLabels": null
+     },
+     {
+      "id": "625111998354264071",
+      "price": 16.99,
+      "discountPrice": null,
+      "discountOffText": null,
+      "mediaFile": {
+       "resourceFileId": "625110936523685888",
+       "url": "https://store.bblcdn.com/s2/default/f73236410a594cfcaaffea753f936e43/494435049086799872.png"
+      },
+      "minimum": null,
+      "maximum": 100,
+      "productSkuPropertyList": [
+       {
+        "propertyKey": "Type",
+        "propertyKeyId": "625111998354264064",
+        "propertyValueId": null,
+        "propertyValue": "High Temp (≤90°C)",
+        "position": 1,
+        "colorUrl": null,
+        "title": null,
+        "introduction": null,
+        "explanation": null
+       }
+      ],
+      "isSoldOut": false,
+      "eta": null,
+      "outOfStockMsg": "",
+      "requiresNotify": 1,
+      "productSkuBuyAndGetVO": null,
+      "productSkuPreSale": null,
+      "saleTime": "0",
+      "addFlag": true,
+      "description": "",
+      "flashSaleVO": null,
+      "subProductSkuSimpleList": null,
+      "qryPromotionFlag": false,
+      "gradientDiscountSkus": null,
+      "gradientDiscountActivityId": null,
+      "quantityLimitType": 1,
+      "quantityLimitValue": "100",
+      "pointsInfo": {
+       "earnMultiple": 1.0,
+       "badgeOnPdp": false,
+       "endTime": null,
+       "ruleName": ""
+      },
+      "skuCode": null,
+      "priceExplanation": {
+       "shortLabel": "Was",
+       "explanation": "The median price this item was offered at on our store over at least 7 of the last 90 days, excluding promotional periods."
+      },
+      "imageLabels": null
+     }
+    ],
+    "productPropertyList": [
+     {
+      "propertyKey": "Type",
+      "propertyKeyId": "625111998354264064",
+      "productPropertyValueList": [
+       {
+        "id": "625111998354264065",
+        "value": "Low Temp (≤70°C)",
+        "newFlag": 0,
+        "selectedDefault": 0,
+        "colorUrl": null,
+        "propertyValueMediaFile": null,
+        "tag": null
+       },
+       {
+        "id": "625111998354264066",
+        "value": "High Temp (≤90°C)",
+        "newFlag": 0,
+        "selectedDefault": 0,
+        "colorUrl": null,
+        "propertyValueMediaFile": null,
+        "tag": null
+       }
+      ],
+      "position": 1,
+      "type": 1,
+      "title": null,
+      "introduction": null,
+      "explanation": null
+     }
+    ],
+    "skillLevel": 0,
+    "skillTitle": null,
+    "printerTime": "",
+    "filamentUsed": "",
+    "colorCollectionList": [],
+    "promotionDescription": null,
+    "productExtraInfoVO": {
+     "gprsInfoTemplateVO": null,
+     "serviceGuaranteeList": [
+      {
+       "id": "741873833203789825",
+       "shortDesc": "Free Shipping on Eligible Orders",
+       "description": "<div>Filaments and other accessories: Purchases under $77: $8 shipping fee Purchases over $77: Free shipping Please check the <span style=\"color: #2dc26b;\"><a style=\"color: #2dc26b;\" href=\"https://au.store.bambulab.com/policies/shipping-policy\" target=\"_blank\" rel=\"noopener\">details</a></span></div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/c7387c8eebc5414aa62c212f61056ef7/Shipping.png"
+      },
+      {
+       "id": "741874713397182465",
+       "shortDesc": "30-Day Returns",
+       "description": "<div>Not satisfied with your purchase? Return your item within 30 days. See our <span style=\"color: #23a64e;\"><a style=\"color: #23a64e;\" href=\"https://au.store.bambulab.com/policies/shipping-policy\" target=\"_blank\" rel=\"noopener\">Return Policy</a></span> for details.</div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/ca97f1822b4b4e169c32250f1aa5d24e/30-day.png"
+      },
+      {
+       "id": "741875108019888129",
+       "shortDesc": "Lifetime Support",
+       "description": "<div>Questions about your order, shipping, or returns? Our team is here <span style=\"color: #23a64e;\"><a style=\"color: #23a64e;\" href=\"https://support.bambulab.com/liveChat\" target=\"_blank\" rel=\"noopener\">24/7 to help</a></span>.</div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/25bb96822b394bb1bf73db744b87cd68/lifetime_Support.png"
+      },
+      {
+       "id": "741878767133278209",
+       "shortDesc": "Secure Payment",
+       "description": "<div>To choose your desired payment method, please check <span style=\"color: #23a64e;\"><a style=\"color: #23a64e;\" href=\"https://au.store.bambulab.com/pages/payment-help\" target=\"_blank\" rel=\"noopener\">details</a></span>.</div>",
+       "iconUrl": "https://store.bblcdn.com/s2/default/355aa2e8bb094da183b4ff66b7d21a0d/secure_payment.png"
+      }
+     ],
+     "productVideoVOList": null,
+     "productFileList": null
+    },
+    "productDetailTemplateVO": null,
+    "subProductList": null,
+    "showMwModelIds": [],
+    "showMwModelPosition": 0,
+    "customButtonTitle": null,
+    "customButtonLink": null,
+    "paymentComponentPosition": 1,
+    "isFilament": true,
+    "currentAllIdRoute": "505981854691057664>505982278303178752>505982828214181888",
+    "abGroup": 2,
+    "marketingDisplayAbGroup": 1,
+    "skuPromotionPointsSwitch": true,
+    "imageLabels": null
+   },
+   "detail_status": "ok"
+  },
+  {
+   "seoCode": "cutting-material-kit-–-starter-pack",
+   "name": "Cutting Material – Starter Pack (For H Series/A2L)",
+   "discovery_sources": [
+    "navigation",
+    "navigation_seoCode",
+    "search:PA"
+   ],
+   "discovery_metadata": [
+    {
+     "link": "/products/cutting-material-kit-%E2%80%93-starter-pack",
+     "label": "Cutting Material – Starter Pack (For H Series/A2L)",
+     "description": null,
+     "imageUrl": "https://store.bblcdn.com/s2/default/ca83b0c1358548bcb9a9374fe45cb9ea/main_1.png",
+     "seoCode": "cutting-material-kit-%E2%80%93-starter-pack"
+    },
+    {
+     "link": "/products/cutting-material-kit-%E2%80%93-starter-pack",
+     "label": "Cutting Material – Starter Pack (For H Series/A2L)"
+    },
+    {
+     "search_keyword": "PA",
+     "search_page": 2
+    }
+   ],
+   "detail_status": "api_error",
+   "detail_response": {
+    "code": 1,
+    "message": "success",
+    "data": null
+   }
+  }
+ ]
+}

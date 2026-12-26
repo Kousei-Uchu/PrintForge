@@ -1,0 +1,193 @@
+# Forge configuration. Copy to config/config.yaml and edit.
+# Relative paths resolve against the project root.
+
+application:
+  name: Forge
+  environment: production
+  timezone: Australia/Sydney
+  currency: AUD
+
+server:
+  host: 127.0.0.1
+  port: 8765
+  lan_access: false
+
+database:
+  path: data/forge.db
+  wal_mode: true
+
+ai:
+  provider: ollama
+  base_url: http://192.168.1.154:11434
+  openai_compatible_url: http://192.168.1.154:11434/v1
+  model: qwen3-coder:30b
+  temperature: 0.2
+  keep_alive: 10m
+  timeout: 180
+  max_tool_iterations: 20
+  num_ctx: 16384            # context window requested from Ollama; tool schemas alone need several thousand tokens
+
+agent:
+  enabled: true
+  require_tool_calling_probe: true   # refuse a model that cannot actually call tools (spec 13.2)
+  probe_ttl_hours: 24
+  bulk_approval_threshold: 5         # bulk jobs touching more products than this wait for your approval
+  history_messages: 40
+  max_tool_result_chars: 8000
+  mcp_allow_writes: false            # true = MCP clients may also run tools that need approval (organise files, confirm/reject matches); Shopify write-back is never offered over MCP
+  max_consecutive_tool_errors: 5
+  max_repeated_calls: 3
+  # permissions: { some_tool: automatic | approval | disabled }   # cannot go below a tool's built-in minimum
+
+filesystem:
+  scan_drives: true            # discover drives when scan_roots is empty
+  scan_roots: []               # explicit roots, e.g. ["D:/", "E:/3D Models"]. Non-empty = allow-list.
+  scan_archives: true
+  max_archive_depth: 5
+  hash_algorithm: sha256
+  hash_workers: null           # files hashed at once during a scan; empty = from CPU cores and free memory (at most 4). Use 1 on a spinning disk
+  incremental_scan: true
+
+  excluded_directories:
+    - "$RECYCLE.BIN"
+    - "System Volume Information"
+    - "Windows/WinSxS"
+
+  allowed_write_roots:
+    - "D:/Forge Library"
+
+  # Archive safety limits (per top-level archive, including nested archives)
+  archive_max_entries: 100000
+  archive_max_total_uncompressed_bytes: 21474836480   # 20 GiB
+  archive_max_entry_bytes: 4294967296                 # 4 GiB
+  archive_max_compression_ratio: 1000
+  archive_max_nested_bytes: 1073741824                # 1 GiB, nested archive copied to a spooled temp file
+
+  # Metadata extraction limits
+  metadata_max_archive_entry_bytes: 268435456         # 256 MiB; larger archive entries are hashed only
+  metadata_max_topology_triangles: 2000000
+  metadata_max_components_triangles: 300000
+
+  hash_chunk_bytes: 1048576
+  db_batch_size: 200
+
+# 0.49.0: which slicer slices what. Also editable in Settings.
+slicing:
+  engine: auto                      # auto = decide per file; or bambu_studio / orcaslicer to force one for everything
+  unknown_origin_first: bambu_studio   # tried first when the 3MF does not say which app saved it
+  fallback_to_other_engine: true    # in auto mode, try the other slicer when the first fails
+  use_switch_rule: true             # after a Bambu Studio slice, redo it in OrcaSlicer when switch_rule is true
+  # true = redo in OrcaSlicer. Names: purged_amount, tower_amount, total_amount, ratio, tool_changes, filaments, plates.
+  # Only numbers, those names, + - * / ** %, comparisons, and/or/not and "a if c else b" are allowed.
+  switch_rule: "(purged_amount + tower_amount) > (total_amount * 0.25)"
+  per_plate: true                   # slice plate by plate so one bad plate does not stop the others
+  use_original_3mf: true            # slice a copy of the product's own 3MF instead of a rebuilt plate
+  orca_auto_value_fixes:            # Bambu "-1 (auto)" values OrcaSlicer refuses, and what the copy sent to Orca uses instead
+    raft_first_layer_expansion: "2"
+    tree_support_wall_count: "0"
+
+slicers:
+  orcaslicer:
+    enabled: true
+    executable: null
+    default: true
+
+  bambu_studio:
+    enabled: true
+    executable: null
+
+  # Your saved Orca Master Filament Preset (used by open-in-slicer, milestone 4). Usually a .json under %APPDATA%\\OrcaSlicer\\user\\default\\filament\\
+  orca_master_filament_preset: null
+
+blender:
+  enabled: true
+  executable: null              # e.g. C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe ; null = search PATH and the usual Windows locations
+
+jobs:
+  max_concurrent_slices: 1
+  retry_limit: 3
+  retry_backoff_seconds: 10
+  slice_timeout_seconds: 1800   # a slicer run is killed after this long
+  probe_timeout_seconds: 15
+  worker_threads: 2
+  poll_interval_seconds: 0.5
+  yield_poll_seconds: 2.0
+  max_backoff_seconds: 900
+
+shopify:
+  enabled: false
+  shop: null                   # "my-store" (the myshopify.com subdomain). Token: SHOPIFY_ACCESS_TOKEN in .env
+  api_version: "2026-10"       # pinned; "latest" is rejected
+  write_back_enabled: false    # operator switch for writing forge.* metafields (spec 7.5). Off by default; you must also approve it in the UI
+  writeback_plan_ttl_hours: 24 # an unapplied write-back plan older than this must be re-made
+  page_size: 10                # products per request; auto-halves if Shopify rejects the query cost
+  variants_page_size: 50
+  request_timeout: 60
+  max_retries: 5
+  incremental_overlap_seconds: 120
+
+production:
+  currency: AUD
+  # Values without a built-in default: leave null to exclude them (Forge reports what was left out instead of assuming zero).
+  # Values WITH a built-in default (below) are the starting numbers; every cost record lists the ones that stood in for a missing value.
+  # All of these can also be edited in Settings (the power table and slider live under Settings > Electricity).
+  electricity_tariff_per_kwh: 0.035    # AUD per kWh
+  consumables_per_hour: 0.15           # AUD per hour of print time
+  energy_error_margin: 0.25            # added to the electricity cost
+  filament_error_margin: 0.25          # added to the filament cost
+  fallback_spool_price: 30.0           # used when a filament has no spool price (or a slot has no filament)
+  fallback_spool_weight_g: 1000.0      # used when a filament has no net spool weight
+  power_mode: watts                    # watts | percent: how the point between average and maximum power is chosen
+  power_hard_w: 200.0                  # used when power_mode is watts (held between the table's average and maximum)
+  power_percent: 0.08                  # used when power_mode is percent: 0 = average, 1 = maximum
+  # power_table: [...]                 # per-printer average/max watts; built in (see DECISIONS D31), edit it in Settings
+  default_machine_cost_per_hour: null  # fallback when a printer has no purchase price + lifetime hours
+  default_power_w: null                # fallback when a printer has no average power
+  labour_rate_per_hour: null
+  labour_minutes_per_print: null       # include support removal and post-processing time
+  consumables_per_print: null
+  packaging_per_unit: null
+  waste_allowance_fraction: null       # e.g. 0.05 = 5% of filament cost
+  failed_print_allowance_fraction: null  # e.g. 0.03 = 3% of filament + electricity + machine cost
+  slicer_mapping_confirmed: false      # set true after checking one real slice against the slicer's own numbers
+
+matching:
+  # Visual matching is off until you enable it and name a vision-capable Ollama model (e.g. one that fits your GPU).
+  vision:
+    enabled: false
+    model: null                  # e.g. a 7-12B vision model already pulled in Ollama
+    thumbnail_px: 384
+    shortlist_size: 6            # candidates per product that get the pairwise "same object?" question
+    run_asset_limit: 300         # max models captioned per run
+    image_allowed_hosts: ["cdn.shopify.com"]   # product photos are only fetched over https from these hosts
+  weight_min_other_points: 15    # the weight hint counts only when other signals already give this many points
+  weight_tolerance: 0.35
+  weight_assumed_density_g_cm3: 1.24
+  assume_mesh_units: null        # mm | cm | in: set only if you know your STL/OBJ files use one unit (enables volume-based weight checks)
+
+# Scan a photo of the side of a filament spool (Filaments page, "Scan a spool photo"). Needs a vision-capable Ollama model.
+spool_scan:
+  enabled: true
+  vision_model: null          # e.g. a vision model you have pulled in Ollama; null = use matching.vision.model
+  web_search:
+    enabled: true
+    provider: duckduckgo      # duckduckgo (no key, scrapes its web page, may be rate limited) or searxng (set searxng_url)
+    searxng_url: null
+    max_pages: 3
+
+# Library clean-up (Assets page: Analyse library). Files are read in parallel; empty workers = chosen from your CPU cores (at most 8).
+library:
+  analyse_workers: null
+  sniff_bytes: 65536
+
+performance:
+  max_workers: null            # no kind of parallel work uses more than this many threads; empty = no extra cap
+  reserve_memory_mb: 1024      # memory left alone when working out how many workers fit
+
+render:
+  width: 1600
+  height: 1600
+  samples: 128                 # Cycles samples per pixel; the denoiser cleans up what is left
+  denoise: true
+  use_gpu: false               # true tries Blender's GPU rendering (OptiX, CUDA, HIP, Metal) and falls back to the CPU
+  timeout_minutes: 60          # one render run is stopped after this long
