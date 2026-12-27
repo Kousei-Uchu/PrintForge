@@ -14,6 +14,15 @@ plus a read-only local copy of your Shopify catalogue. Products are matched to f
 
 Other scripts: `backup.bat` (consistent DB backup to `data\exports`), `reindex.bat [full]` (scan via the running app).
 
+## macOS quick start (Apple Silicon / Intel)
+1. Install Python 3.12+ (Homebrew: `brew install python`).
+2. `bash scripts/setup.sh` (venv, dependencies, `config/config.yaml`, database).
+3. Edit `config/config.yaml`: set `filesystem.scan_roots` (e.g. `["/Users/you/3D Models", "/Volumes/Drive"]`); leave empty to scan `/Volumes`.
+4. `bash scripts/start.sh` opens http://127.0.0.1:8765. Use **Assets > Scan**.
+
+Other scripts: `scripts/backup.sh` (consistent DB backup to `data/exports`), `scripts/reindex.sh [full]` (scan via the running app), `scripts/dev.sh` (auto-reload).
+Optional: `scripts/install_startup.sh` starts Forge at login via a LaunchAgent (`scripts/uninstall_startup.sh` removes it).
+
 ## Shopify (read-only by default)
 1. In Shopify admin create a custom app and give its Admin API access `read_products` (add `write_products` only if you will use write-back below).
 2. Copy `.env.example` to `.env` and set `SHOPIFY_SHOP=your-store` and `SHOPIFY_ACCESS_TOKEN=shpat_...`.
@@ -102,12 +111,16 @@ modifiers are skipped, and a model with painted colours has its paint carried in
 
 **Movement preview** (0.16.0): under the joint list, once at least one joint is *confirmed*, sliders turn hinges (one angle) and ball joints (three angles) and the viewer moves the parts. You can choose which part stays fixed. It is a picture of how the parts could turn: no collision checks and not physics. Each driven joint has a **Range you allow** (min and max degrees, 0 = the file's own position; "no limit" clears it): the sliders follow it and a pose is held inside it, and the page says when a value was moved. **Saved poses** (0.19.0): name the pose you have set and keep it per object; Apply puts it back, Delete removes it, and a pose whose joints are no longer confirmed shows as old.
 
-**Blender** (0.15.0): the header shows whether Blender was found (`blender.executable` in `config/config.yaml`, otherwise PATH and the usual Windows
+**Blender** (0.15.0): the header shows whether Blender was found (`blender.executable` in `config/config.yaml`, otherwise PATH and the usual Windows/macOS
 locations); `POST /api/blender/probe` reads its version. Nothing else uses Blender yet (render scenes are milestone 4).
 
 ## Finding your Orca filament preset (for the later open-in-slicer feature)
 
-Not used yet; Forge only needs the file path once milestone 4 lands. From Orca's usual layout (from knowledge, not checked on your machine): user presets are JSON files under `%APPDATA%\OrcaSlicer\user\default\filament\` (paste that into the Explorer address bar). Each saved filament preset is a `<name>.json` there, next to a `<name>.info`. Pick the file for your Orca Master Filament Preset and keep its path.
+Not used yet; Forge only needs the file path once milestone 4 lands. From Orca's usual layout (from knowledge, not checked on your machine): user presets are JSON files under the OrcaSlicer user folder.
+- Windows: `%APPDATA%\OrcaSlicer\user\default\filament\` (paste into the Explorer address bar)
+- macOS: `~/Library/Application Support/OrcaSlicer/user/default/filament/`
+
+Each saved filament preset is a `<name>.json` there, next to a `<name>.info`. Pick the file for your Orca Master Filament Preset and keep its path.
 
 ## Scanning a spool photo
 
@@ -207,7 +220,7 @@ and blocks new work until you press *Resume agent*. Tune `agent:` and `jobs:` in
 
 ## History, reports and startup
 **History** lists sync and scan runs (with failure reasons) and the audit trail; it also links the printable production report.
-`scripts\install_startup.bat` starts Forge at Windows logon (`uninstall_startup.bat` removes it; both untested on Windows).
+`scripts\install_startup.bat` starts Forge at Windows logon (`uninstall_startup.bat` removes it; both untested on Windows). On macOS use `scripts/install_startup.sh` / `scripts/uninstall_startup.sh` (LaunchAgent).
 `python scripts/package_release.py <version>` builds a release zip without your config, database or logs.
 
 ## Configuration

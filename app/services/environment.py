@@ -9,12 +9,16 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
 import httpx
 
 from app.core.config import AIConfig, AppConfig
+
+IS_WINDOWS = os.name == "nt"
+IS_MAC = sys.platform == "darwin"
 
 _WINDOWS_CANDIDATES = {
     "orcaslicer": [
@@ -25,6 +29,20 @@ _WINDOWS_CANDIDATES = {
     "bambu_studio": [
         r"C:\Program Files\Bambu Studio\bambu-studio.exe",
         r"%LOCALAPPDATA%\Programs\Bambu Studio\bambu-studio.exe",
+    ],
+}
+_MAC_CANDIDATES = {
+    "orcaslicer": [
+        "/Applications/OrcaSlicer.app/Contents/MacOS/OrcaSlicer",
+        "~/Applications/OrcaSlicer.app/Contents/MacOS/OrcaSlicer",
+        "/opt/homebrew/bin/orca-slicer",
+        "/usr/local/bin/orca-slicer",
+    ],
+    "bambu_studio": [
+        "/Applications/BambuStudio.app/Contents/MacOS/BambuStudio",
+        "~/Applications/BambuStudio.app/Contents/MacOS/BambuStudio",
+        "/opt/homebrew/bin/bambu-studio",
+        "/usr/local/bin/bambu-studio",
     ],
 }
 _PATH_NAMES = {
@@ -40,19 +58,26 @@ def detect_slicers(config: AppConfig) -> dict[str, dict[str, Any]]:
         found: str | None = None
         source: str | None = None
         if sc.executable:
-            if Path(sc.executable).is_file():
-                found, source = sc.executable, "config"
+            exe = os.path.expanduser(os.path.expandvars(sc.executable))
+            if Path(exe).is_file():
+                found, source = exe, "config"
         else:
             for name in _PATH_NAMES[key]:
                 hit = shutil.which(name)
                 if hit:
                     found, source = hit, "PATH"
                     break
-            if not found and os.name == "nt":
+            if not found and IS_WINDOWS:
                 for cand in _WINDOWS_CANDIDATES[key]:
                     p = os.path.expandvars(cand)
                     if Path(p).is_file():
                         found, source = p, "default install location"
+                        break
+            if not found and IS_MAC:
+                for cand in _MAC_CANDIDATES[key]:
+                    p = os.path.expanduser(cand)
+                    if Path(p).is_file():
+                        found, source = p, "default macOS location"
                         break
         out[key] = {"enabled": sc.enabled, "found": found is not None, "path": found, "detected_via": source}
     return out
@@ -88,6 +113,13 @@ _BLENDER_WINDOWS = [
     r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe",
     r"C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe",
 ]
+_BLENDER_MAC = [
+    "/Applications/Blender.app/Contents/MacOS/Blender",
+    "~/Applications/Blender.app/Contents/MacOS/Blender",
+    "/Applications/Blender 5.3.app/Contents/MacOS/Blender",
+    "/opt/homebrew/bin/blender",
+    "/usr/local/bin/blender",
+]
 
 
 _BLENDER_FOLDERS = [
@@ -99,16 +131,18 @@ _BLENDER_FOLDERS = [
 
 
 def scan_blender_folder(folder: Path) -> list[Path]:
-    """Every blender.exe up to two levels below `folder` (so `<folder>\\Blender 5.3\\blender.exe` and `<folder>\\5.3\\blender.exe` are both found),
-    5.3 first, then the rest in name order. Only looks, never runs anything. The owner said Blender is somewhere in `...\\Roaming\\Blender Foundation`;
-    note that Blender normally keeps only its settings there, so this may find nothing and the real install folder has to be entered in settings."""
+    """Every blender executable up to two levels below `folder` (Windows .exe or macOS bundle binary).
+    5.3 first, then the rest in name order. Only looks, never runs anything."""
     if not folder.is_dir():
         return []
-    hits = sorted({*folder.glob("*/blender.exe"), *folder.glob("*/*/blender.exe")}, key=lambda p: (("5.3" not in str(p)), str(p)))
+    patterns = ("*/blender.exe", "*/*/blender.exe") if IS_WINDOWS else ("*/Blender.app/Contents/MacOS/Blender", "*/Contents/MacOS/Blender", "*/blender")
+    found: list[Path] = []
+    for pat in patterns:
+        found.extend(folder.glob(pat))
+    hits = sorted({p for p in found if p.is_file()}, key=lambda p: (("5.3" not in str(p)), str(p)))
     return hits
 
 
-IS_WINDOWS = os.name == "nt"
 _REG_KEYS = [r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\blender.exe", r"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\blender.exe"]
 _DEEP_SEARCH = ["powershell", "-NoProfile", "-Command",
                 r"Get-ChildItem -Path C:\ -Filter blender.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName"]
@@ -133,19 +167,43 @@ def registry_blender(run: Any = subprocess.run) -> list[str]:
 
 
 def deep_find_blender(run: Any = subprocess.run, timeout: int = 240) -> dict[str, Any]:
-    """The slow last resort the owner asked for: search all of C:\\ for blender.exe with PowerShell. Only ever started by a button press, never
-    at startup, because it can take minutes. Windows only (D53.1)."""
-    if not IS_WINDOWS:
-        return {"ran": False, "paths": [], "error": "the deep search only runs on Windows"}
-    try:
-        r = run(_DEEP_SEARCH, capture_output=True, text=True, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        return {"ran": True, "paths": [], "error": f"the search took longer than {timeout} seconds and was stopped"}
-    except (OSError, subprocess.SubprocessError) as exc:
-        return {"ran": False, "paths": [], "error": f"could not start PowerShell: {exc}"}
-    paths = sorted({ln.strip() for ln in (r.stdout or "").splitlines() if ln.strip().lower().endswith("blender.exe") and Path(ln.strip()).is_file()},
-                   key=lambda p: (("5.3" not in p), p))
-    return {"ran": True, "paths": paths, "error": None}
+    """The slow last resort: search for Blender on disk. Only ever started by a button press, never at startup.
+    Windows: scans C:\\ with PowerShell. macOS: uses Spotlight (mdfind) for Blender.app bundles and common binaries."""
+    if IS_WINDOWS:
+        try:
+            r = run(_DEEP_SEARCH, capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            return {"ran": True, "paths": [], "error": f"the search took longer than {timeout} seconds and was stopped"}
+        except (OSError, subprocess.SubprocessError) as exc:
+            return {"ran": False, "paths": [], "error": f"could not start PowerShell: {exc}"}
+        paths = sorted({ln.strip() for ln in (r.stdout or "").splitlines() if ln.strip().lower().endswith("blender.exe") and Path(ln.strip()).is_file()},
+                       key=lambda p: (("5.3" not in p), p))
+        return {"ran": True, "paths": paths, "error": None}
+    if IS_MAC:
+        try:
+            r = run(["mdfind", "kMDItemCFBundleIdentifier == 'org.blenderfoundation.blender'"], capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            return {"ran": True, "paths": [], "error": f"the search took longer than {timeout} seconds and was stopped"}
+        except (OSError, subprocess.SubprocessError) as exc:
+            return {"ran": False, "paths": [], "error": f"could not start Spotlight search (mdfind): {exc}"}
+        paths: list[str] = []
+        for ln in (r.stdout or "").splitlines():
+            ln = ln.strip()
+            if not ln:
+                continue
+            p = Path(ln)
+            # mdfind may return the .app bundle or the binary; accept both.
+            cand = p / "Contents/MacOS/Blender" if p.suffix == ".app" else p
+            if cand.is_file() and str(cand) not in paths:
+                paths.append(str(cand))
+        # Also pick up Homebrew / PATH installs.
+        for name in ("blender",):
+            hit = shutil.which(name)
+            if hit and hit not in paths:
+                paths.append(hit)
+        paths.sort(key=lambda p: (("5.3" not in p), p))
+        return {"ran": True, "paths": paths, "error": None}
+    return {"ran": False, "paths": [], "error": "deep search is only available on Windows and macOS"}
 
 
 def _confirmed_file(config: AppConfig) -> Path:
@@ -177,9 +235,10 @@ def detect_blender(config: AppConfig, run: Any = subprocess.run) -> dict[str, An
     source: str | None = None
     tried: list[str] = []
     if bc.executable:
+        exe = os.path.expanduser(os.path.expandvars(bc.executable))
         tried.append(bc.executable)
-        if Path(bc.executable).is_file():
-            found, source = bc.executable, "config"
+        if Path(exe).is_file():
+            found, source = exe, "config"
     else:
         conf = load_confirmed(config).get("blender")
         if conf:
@@ -196,12 +255,19 @@ def detect_blender(config: AppConfig, run: Any = subprocess.run) -> dict[str, An
             reg = registry_blender(run)
             if reg:
                 found, source = reg[0], "Windows registry"
-        if not found and os.name == "nt":
+        if not found and IS_WINDOWS:
             for cand in _BLENDER_WINDOWS:
                 p = os.path.expandvars(cand)
                 tried.append(p)
                 if "%" not in p and Path(p).is_file():
                     found, source = p, "default location"
+                    break
+        if not found and IS_MAC:
+            for cand in _BLENDER_MAC:
+                p = os.path.expanduser(cand)
+                tried.append(p)
+                if Path(p).is_file():
+                    found, source = p, "default macOS location"
                     break
         if not found and IS_WINDOWS:
             for folder in _BLENDER_FOLDERS:

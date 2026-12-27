@@ -1,8 +1,12 @@
 """Forge as an MCP server over stdio: a thin relay from an MCP client to the RUNNING Forge (POST /mcp). Standard library only.
 
-Start Forge as usual (scripts\\start.bat), then point the MCP client at this script:
+Start Forge as usual (Windows: scripts\\start.bat, macOS: scripts/start.sh), then point the MCP client at this script:
 
+    Windows:
     {"mcpServers": {"forge": {"command": "python", "args": ["C:\\\\path\\\\to\\\\forge\\\\scripts\\\\forge_mcp.py"]}}}
+
+    macOS:
+    {"mcpServers": {"forge": {"command": "python3", "args": ["/path/to/forge/scripts/forge_mcp.py"]}}}
 
 Options: --url http://127.0.0.1:8765   --categories filesystem,production   (fewer tools suit small models; categories: see GET /api/agent/tools)
 The URL can also come from FORGE_URL. Nothing is printed to stdout except protocol messages; problems go to stderr.

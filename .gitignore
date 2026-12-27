@@ -55,3 +55,6 @@ experiments/xr_pose_unity/*.apk
 # XR pose prebaked cache / large derived binaries
 experiments/xr_pose/cache/
 experiments/xr_pose/__pycache__/
+
+# Local config backups
+*.fresh-init.bak

@@ -40,8 +40,8 @@ agent:
   # permissions: { some_tool: automatic | approval | disabled }   # cannot go below a tool's built-in minimum
 
 filesystem:
-  scan_drives: true            # discover drives when scan_roots is empty
-  scan_roots: []               # explicit roots, e.g. ["D:/", "E:/3D Models"]. Non-empty = allow-list.
+  scan_drives: true            # discover drives when scan_roots is empty (Windows: drive letters; macOS/Linux: /Volumes, /mnt, /media)
+  scan_roots: []               # explicit roots. Windows: ["D:/", "E:/3D Models"]. macOS: ["/Users/you/3D Models", "/Volumes/Drive"]. Non-empty = allow-list.
   scan_archives: true
   max_archive_depth: 5
   hash_algorithm: sha256
@@ -52,9 +52,13 @@ filesystem:
     - "$RECYCLE.BIN"
     - "System Volume Information"
     - "Windows/WinSxS"
+    - ".Spotlight-V100"
+    - ".fseventsd"
+    - ".Trashes"
+    - "__MACOSX"
 
   allowed_write_roots:
-    - "D:/Forge Library"
+    - "D:/Forge Library"            # Windows example. macOS example: "/Users/you/Forge Library"
 
   # Archive safety limits (per top-level archive, including nested archives)
   archive_max_entries: 100000
@@ -89,19 +93,23 @@ slicing:
 slicers:
   orcaslicer:
     enabled: true
-    executable: null
+    executable: null            # macOS example: /Applications/OrcaSlicer.app/Contents/MacOS/OrcaSlicer
     default: true
 
   bambu_studio:
     enabled: true
-    executable: null
+    executable: null            # macOS example: /Applications/BambuStudio.app/Contents/MacOS/BambuStudio
 
-  # Your saved Orca Master Filament Preset (used by open-in-slicer, milestone 4). Usually a .json under %APPDATA%\\OrcaSlicer\\user\\default\\filament\\
+  # Your saved Orca Master Filament Preset (used by open-in-slicer, milestone 4).
+  # Windows: usually a .json under %APPDATA%\OrcaSlicer\user\default\filament\
+  # macOS: usually ~/Library/Application Support/OrcaSlicer/user/default/filament/<name>.json
   orca_master_filament_preset: null
 
 blender:
   enabled: true
-  executable: null              # e.g. C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe ; null = search PATH and the usual Windows locations
+  executable: null              # Windows: C:\Program Files\Blender Foundation\Blender 5.3\blender.exe
+                                # macOS: /Applications/Blender.app/Contents/MacOS/Blender (or Homebrew: /opt/homebrew/bin/blender)
+                                # null = search PATH and the usual OS locations
 
 jobs:
   max_concurrent_slices: 1
