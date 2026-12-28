@@ -113,7 +113,12 @@ def main():
     args.add_argument("out", type=Path)
     args.add_argument("--samples", type=int, default=128)
     args.add_argument("--blend", type=Path)
-    opts = args.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    from_forge = argv[0].endswith(".spec.json") if argv else False
+    if from_forge:                  # Forge's runner passes a spec file, then this script's folder
+        job = json.loads(Path(argv[0]).read_text(encoding="utf-8"))
+        argv = [job["folder"], job["out"], "--samples", str(job["samples"])]
+    opts = args.parse_args(argv)
 
     spec, model = load(opts.folder)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -142,6 +147,8 @@ def main():
     if opts.blend:
         bpy.ops.wm.save_as_mainfile(filepath=str(opts.blend.resolve()))
     bpy.ops.render.render(write_still=True)
+    if from_forge:
+        print("FORGE_RESULT:" + json.dumps({"ok": True}), flush=True)
 
 
 if __name__ == "__main__":

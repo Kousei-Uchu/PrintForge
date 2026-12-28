@@ -17,6 +17,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import __version__
+from app.api.routes import jointlab as jointlab_routes
 from app.api.routes import writeback as writeback_routes
 from app.services.shopify.writeback import WritebackDisabled
 from app.api.routes import agent, analytics, mcp as mcp_routes, autopilot as autopilot_routes, assisted, assets, catalogue, consumables, filaments, health, history, jobs, library, matching, parts, plates, production, products, scripting, settings, slicing
@@ -166,6 +167,7 @@ def create_app(config: AppConfig | None = None, registry: FormatRegistry | None 
     app.include_router(agent.router)
     app.include_router(mcp_routes.router)
     app.include_router(autopilot_routes.router)
+    app.include_router(jointlab_routes.router)
 
     app.mount("/static", StaticFiles(directory=FRONTEND_DIR / "assets"), name="static")
 

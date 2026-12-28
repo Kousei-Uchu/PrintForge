@@ -5,11 +5,11 @@
 const NAV_GROUPS = [
   { name: "Start", ids: ["dashboard", "agent"] },
   { name: "Your library", ids: ["products", "assets", "matching", "scripts"] },
-  { name: "Make & slice", ids: ["assisted", "slicing", "filaments", "parts", "consumables", "production"] },
+  { name: "Make & slice", ids: ["assisted", "jointlab", "slicing", "filaments", "parts", "consumables", "production"] },
   { name: "Check & adjust", ids: ["jobs", "history", "analytics", "settings"] },
 ];
 // g then this letter; each letter is used once
-const NAV_KEYS = { dashboard: "d", agent: "a", assets: "s", products: "p", matching: "m", scripts: "c", assisted: "i", slicing: "l",
+const NAV_KEYS = { dashboard: "d", agent: "a", assets: "s", products: "p", matching: "m", scripts: "c", assisted: "i", jointlab: "o", slicing: "l",
                    filaments: "f", parts: "t", consumables: "b", production: "r", jobs: "j", history: "h", analytics: "n", settings: "e" };
 
 function renderNavGrouped(sections, active) {
