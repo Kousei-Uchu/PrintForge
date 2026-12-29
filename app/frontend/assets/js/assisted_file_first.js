@@ -78,7 +78,7 @@ async function asstFileChosen(assetId) {
 
 async function asstFileFirstLink(productId, title, assetId) {
   try { await api("/api/matching/link", { method: "POST", body: { product_id: productId, asset_id: assetId, relationship_type: "primary_model" } }); }
-  catch (e) { document.getElementById("af-msg").textContent = e.message; return; }
+  catch (e) { (document.getElementById("af-msg") || document.getElementById("asm-msg")).textContent = e.message; return; }
   await asstChooseProduct(productId, title, { open: false });
   await asstOpenAsset(assetId);
 }

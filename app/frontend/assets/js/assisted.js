@@ -147,7 +147,9 @@ async function asstStepFile() {
     <h2>Find its file</h2>
     <div id="as-sugg" class="muted">Looking for files that match...</div>
     <div class="as-actions" style="margin-top:10px"><input id="as-aq" class="grow" type="search" placeholder="Search your library by file name"><button class="ghost" id="as-native">Browse this computer...</button></div>
-    <div class="muted" id="as-fmsg"></div><div id="as-alist"></div>`;
+    <div class="muted" id="as-fmsg"></div><div id="as-alist"></div>
+    <div id="as-merge"></div>`;
+  asstMergePanel();
   document.getElementById("as-back").onclick = () => { asst.product = null; asstSetStep("pick"); };
   asstStepFileLoad();
 }

@@ -114,6 +114,14 @@ modifiers are skipped, and a model with painted colours has its paint carried in
 **Blender** (0.15.0): the header shows whether Blender was found (`blender.executable` in `config/config.yaml`, otherwise PATH and the usual Windows/macOS
 locations); `POST /api/blender/probe` reads its version. Nothing else uses Blender yet (render scenes are milestone 4).
 
+## A product split over several files
+In **Assisted**, on the file step, add each 3MF under **Product split over several files?** and press **Combine and open**. Forge makes one
+project (the file with the most plates, then objects, leads; the others' plates and filaments are added after its own) and opens it in your
+slicer. Arrange it there and press **Save**. Forge waits for the file to finish writing, adds it to the library and carries on. Printer and
+process settings come from the leading file. The page lists anything that could not be carried over. The files you chose are not changed.
+Projects go to `data/projects` unless `slicing.project_folder` says otherwise. Checked with OrcaSlicer's command line, not yet in a slicer
+window or with Bambu Studio.
+
 ## Finding your Orca filament preset (for the later open-in-slicer feature)
 
 Not used yet; Forge only needs the file path once milestone 4 lands. From Orca's usual layout (from knowledge, not checked on your machine): user presets are JSON files under the OrcaSlicer user folder.

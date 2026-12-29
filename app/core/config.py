@@ -104,6 +104,7 @@ class SlicingConfig(_Section):
     fallback_to_other_engine: bool = Field(True, description="when the first slicer fails, try the other one (only in auto mode)")
     use_switch_rule: bool = Field(True, description="after a Bambu Studio slice, redo it in OrcaSlicer when the switch rule is true")
     switch_rule: str = Field(DEFAULT_RULE, description="true = redo the slice in OrcaSlicer. Names: " + ", ".join(VARIABLES))
+    project_folder: str = Field("", description="where combined project 3MFs are saved; empty = the projects folder inside Forge's data folder")
     per_plate: bool = Field(True, description="slice plate by plate so one bad plate does not stop the others")
     use_original_3mf: bool = Field(True, description="slice a copy of the product's own 3MF (its process preset, plates and settings) instead of a rebuilt plate")
     orca_auto_value_fixes: dict[str, str] = Field(default_factory=lambda: {"raft_first_layer_expansion": "2", "tree_support_wall_count": "0"},

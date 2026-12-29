@@ -15,6 +15,7 @@ from app.core.exceptions import InvalidOperationError
 from app.models.audit_log import record_audit
 from app.services.asset_indexer.formats import FormatRegistry
 from app.services.assisted import open_slicer
+from app.services.assisted import project as project_svc
 from app.services.library.usage import touch_opened
 from app.services.assisted import queue as queue_svc
 from app.services.assisted import review as review_svc
@@ -357,6 +358,28 @@ class OpenIn(SliceIn):
 
 class ImportSlicedIn(SliceIn):
     path: str = Field(min_length=3, max_length=1000, description="the sliced 3MF exported from the slicer ('Export plate sliced file')")
+
+
+class MergeIn(BaseModel):
+    asset_ids: list[int] = Field(min_length=1, max_length=20)
+    slicer: str = "bambu_studio"
+    launch: bool = True
+
+
+@router.post("/api/assisted/products/{product_id}/project", status_code=201)
+def combine_project(product_id: int, body: MergeIn, db: Session = Depends(get_db), cfg: AppConfig = Depends(get_config),
+                    reg: FormatRegistry = Depends(get_registry)) -> dict[str, Any]:
+    """Combine the chosen 3MF files into one project and open it in the slicer."""
+    out = project_svc.combine(db, cfg, reg, product_id, body.asset_ids, slicer=body.slicer, launch=body.launch)
+    db.commit()
+    return jsonable(out)
+
+
+@router.get("/api/assisted/products/{product_id}/project")
+def project_state(product_id: int, request: Request, db: Session = Depends(get_db), cfg: AppConfig = Depends(get_config),
+                  reg: FormatRegistry = Depends(get_registry)) -> dict[str, Any]:
+    """Whether that project has been saved in the slicer; once it has, it is in the library."""
+    return jsonable(project_svc.status(db, cfg, reg, request.app.state.session_factory, product_id))
 
 
 @router.post("/api/assisted/products/{product_id}/open-in-slicer")
