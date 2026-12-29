@@ -49,7 +49,6 @@ function asstPublishPreview() {
 }
 
 function asstSetStep(step) {
-  clearTimeout(_asstSelPoll);
   asst.step = step;
   asstRender();
 }
@@ -60,7 +59,7 @@ function asstRender() {
   const steps = [
     { id: "pick", n: 1, label: "Pick product" },
     { id: "file", n: 2, label: "Find file" },
-    { id: "blender-select", n: 3, label: "Select objects" },
+    { id: "project", n: 3, label: "Slicer" },
     { id: "colours", n: 4, label: "Colours" },
     { id: "slice", n: 5, label: "Slice" },
     { id: "pose", n: 6, label: "Pose" },
@@ -73,7 +72,7 @@ function asstRender() {
     <div class="panel" id="as-step"></div>`;
   if (asst.step === "pick") asstStepPick();
   else if (asst.step === "file") asstStepFile();
-  else if (asst.step === "blender-select") asstStepBlenderSelect();
+  else if (asst.step === "project") asstStepProject();
   else if (asst.step === "colours") asstStepColours();
   else if (asst.step === "slice") asstStepSlice();
   else if (asst.step === "pose") asstStepPose();
@@ -82,7 +81,6 @@ function asstRender() {
 }
 
 async function renderAssisted(view, arg) {
-  clearTimeout(_asstSelPoll);
   // reset transient state but keep filter
   Object.assign(asst, { product: null, model: null, scene: null, asset: null, selected: new Map(), plate: null, viewer: null, previewVariant: null, step: "pick" });
   asstRender();
@@ -160,6 +158,7 @@ async function asstStepFileLoad() {
   if (!document.getElementById("as-sugg")) return;
   const { items } = await api(`/api/assisted/products/${asst.product.id}/suggestions`);
   const sg = document.getElementById("as-sugg");
+  if (!sg) return;                       // the flow moved on while the suggestions were loading
   const usable = items.filter((a) => a.available && a.supported);
   const confirmed = usable.filter((a) => a.status === "confirmed");
   // If exactly one confirmed file, make it the obvious action but still show it.
@@ -192,104 +191,15 @@ async function asstUseFile(assetId, linkStatus) {
     try { await api("/api/matching/link", { method: "POST", body: { product_id: asst.product.id, asset_id: assetId, relationship_type: "primary_model" } }); }
     catch (e) { if (msg) msg.innerHTML = `<span class="tag bad">${esc(e.message)}</span>`; return; }
   }
-  await asstOpenAssetInBlender(assetId);
-}
-
-async function asstOpenAssetInBlender(assetId) {
-  const box = document.getElementById("as-step");
-  box.innerHTML = `<div class="as-chosen"><div><div class="muted">Product</div><b>${esc(asst.product.title)}</b></div><span class="spacer"></span><button class="ghost" id="as-back">Back</button></div>
-    <h2>Opening in Blender...</h2><div class="progress"><i></i></div><p class="muted">Loading the model and sending it to Blender.</p>`;
-  document.getElementById("as-back").onclick = () => asstSetStep("file");
-  try { asst.scene = await api(`/api/assisted/assets/${assetId}/scene`); }
-  catch (e) { box.innerHTML = `<div class="panel"><span class="tag bad">${esc(e.message)}</span> <button class="ghost" id="as-back2">Back</button></div>`; document.getElementById("as-back2").onclick = () => asstSetStep("file"); return; }
-  asst.asset = asst.scene.asset;
-  asst.plate = asst.scene.plates[0] ?? null;
-  asst.selected = new Map();
-  // snapshot current selection version so we don't consume an old confirm
-  try { const cur = await api('/api/assisted/preview/selection'); asst._lastSelectionVersion = cur && cur.version ? cur.version : 0; } catch (_) { asst._lastSelectionVersion = 0; }
-  // publish scene to Blender immediately
-  asst.blenderLive = true;
-  await asstPublishPreviewNow();
-  asst.step = "blender-select";
-  asstRender();
-}
-
-async function asstPublishPreviewNow() {
-  if (!asst.scene || !asst.asset) return;
-  const sc = asst.scene;
-  const plate = asst.plate;
-  const ids = sc.objects.filter((o) => sc.instances.some((i) => i.object_id === o.object_id && (plate === null || i.plate === plate))).map((o) => o.object_id);
-  try {
-    await api('/api/assisted/preview', { method: 'POST', body: {
-      asset_id: asst.asset.asset_id,
-      product_id: asst.product ? asst.product.id : null,
-      plate, selected: [], colours: {}, palette: {}, object_ids: ids,
-      scene: { asset: sc.asset, objects: sc.objects, instances: sc.instances, plates: sc.plates, grouping: sc.grouping, project: sc.project || null }
-    }});
-  } catch (_) { /* blender may not be listening yet */ }
-}
-
-let _asstSelPoll = null;
-function asstStepBlenderSelect() {
-  const box = document.getElementById("as-step");
-  box.innerHTML = `
-    <div class="as-chosen"><div><div class="muted">Product</div><b>${esc(asst.product.title)}</b></div><span class="spacer"></span><button class="ghost" id="as-back">Change file</button></div>
-    <h2>Select the objects in Blender</h2>
-    <p class="muted">The file <b>${esc(asst.asset ? asst.asset.filename : "")}</b> is ready for Blender.</p>
-    <div class="banner"><b>In Blender</b><br>1. Open the <b>Forge</b> tab in the 3D viewport sidebar (N).<br>2. Click <b>Start live preview</b> (or <b>Fetch preview once</b>).<br>3. Select the object(s) that make up <b>ONE unit</b>.<br>4. Click <b>Confirm selection</b>.</div>
-    <div id="as-sel-status" class="muted">Waiting for selection from Blender...</div>
-    <div style="margin-top:12px" class="as-actions"><button class="ghost" id="as-resend">Send to Blender again</button></div>`;
-  document.getElementById("as-back").onclick = () => { clearTimeout(_asstSelPoll); asstSetStep("file"); };
-  document.getElementById("as-resend").onclick = async () => { await asstPublishPreviewNow(); const s = document.getElementById('as-sel-status'); if (s) s.textContent = 'Sent. Waiting for selection from Blender...'; };
-  asstPollSelection();
-}
-
-async function asstPollSelection() {
-  clearTimeout(_asstSelPoll);
-  if (asst.step !== "blender-select") return;
-  try {
-    const r = await api('/api/assisted/preview/selection');
-    const sameProduct = !r.product_id || r.product_id === (asst.product && asst.product.id);
-    const sameAsset = !r.asset_id || r.asset_id === (asst.asset && asst.asset.asset_id);
-    if (r && !r.empty && sameProduct && sameAsset && Array.isArray(r.object_ids) && r.object_ids.length) {
-      // only accept a fresh selection for this product/asset
-      if (r.version > (asst._lastSelectionVersion || 0)) {
-        asst._lastSelectionVersion = r.version;
-        await asstConfirmSelection(r.object_ids);
-        return;
-      }
-    }
-  } catch (_) { /* keep polling */ }
-  _asstSelPoll = setTimeout(asstPollSelection, 1500);
-}
-
-async function asstConfirmSelection(objectIds) {
-  const box = document.getElementById("as-step");
-  const unique = [...new Set(objectIds.map(Number).filter((n) => Number.isFinite(n)))];
-  if (!unique.length) return;
-  box.innerHTML = `<h2>Saving selection...</h2><div class="progress"><i></i></div>`;
-  try {
-    // Save product model: one of each selected object = one unit
-    const objects = unique.map((object_id) => ({ object_id, quantity: 1 }));
-    asst.model = await api(`/api/products/${asst.product.id}/model`, { method: "PUT", body: { asset_id: asst.asset.asset_id, objects, notes: null } });
-    asst.selected = new Map(unique.map((id) => [id, 1]));
-    asstSendToJointlab().catch(() => {});        // solve while colours and slicing are done; the Pose step reports errors
-    asst.step = "colours";
-    asstRender();
-  } catch (e) {
-    asst.step = "blender-select";
-    asstRender();
-    const s = document.getElementById("as-sel-status");
-    if (s) s.innerHTML = `<span class="tag bad">${esc(e.message)}</span>`;
-    asstPollSelection();
-  }
+  asst.pendingAsset = assetId;
+  asstSetStep("project");
 }
 
 async function asstStepColours() {
   const box = document.getElementById("as-step");
   box.innerHTML = `<div class="as-chosen"><div><div class="muted">Product</div><b>${esc(asst.product.title)}</b></div><span class="spacer"></span><button class="ghost" id="as-back">Back</button></div>
     <h2>Colours</h2><div class="muted">Loading colours...</div>`;
-  document.getElementById("as-back").onclick = () => asstSetStep("blender-select");
+  document.getElementById("as-back").onclick = () => asstSetStep("project");
   try {
     const [model, fils] = await Promise.all([
       api(`/api/products/${asst.product.id}/model`),
@@ -315,7 +225,7 @@ function asstRenderColours() {
     box.innerHTML = `<div class="as-chosen"><div><div class="muted">Product</div><b>${esc(asst.product.title)}</b></div><span class="spacer"></span><button class="ghost" id="as-back">Back</button></div>
       <h2>Colours</h2><p class="muted">No colour slots found in this file.</p>
       <div class="as-actions"><button class="primary" id="as-next">Next</button></div>`;
-    document.getElementById("as-back").onclick = () => asstSetStep("blender-select");
+    document.getElementById("as-back").onclick = () => asstSetStep("project");
     document.getElementById("as-next").onclick = () => asstSetStep("slice");
     return;
   }
@@ -342,7 +252,7 @@ function asstRenderColours() {
     <div id="as-colours">${variantBlocks || '<div class="muted">No variants found.</div>'}</div>
     <div id="as-colmsg" class="muted" style="margin-top:8px"></div>
     <div class="as-actions" style="margin-top:12px"><button class="primary" id="as-next">Next</button></div>`;
-  document.getElementById("as-back").onclick = () => asstSetStep("blender-select");
+  document.getElementById("as-back").onclick = () => asstSetStep("project");
   document.getElementById("as-next").onclick = () => asstSetStep("slice");
 
   box.querySelectorAll("[data-map]").forEach((sel) => {
@@ -468,7 +378,7 @@ function asstStepDone() {
     <div class="banner ok"><b>Saved.</b> Product setup is complete for this pass.</div>
     <div class="as-actions" style="margin-top:12px"><button class="primary" id="as-next-product">Pick next product</button></div>`;
   document.getElementById("as-next-product").onclick = () => {
-    clearTimeout(_asstSelPoll); clearTimeout(_asstSlicePoll);
+    clearTimeout(_asstSlicePoll);
     asst.product = null; asst.model = null; asst.scene = null; asst.asset = null; asst.selected = new Map();
     asstSetStep("pick");
   };

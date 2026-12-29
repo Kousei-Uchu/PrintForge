@@ -76,9 +76,12 @@ async function asstFileChosen(assetId) {
   }, 250); });
 }
 
-async function asstFileFirstLink(productId, title, assetId) {
+/* saved: the file has just come out of the slicer, so there is no need to offer the slicer again. */
+async function asstFileFirstLink(productId, title, assetId, saved = false) {
   try { await api("/api/matching/link", { method: "POST", body: { product_id: productId, asset_id: assetId, relationship_type: "primary_model" } }); }
   catch (e) { (document.getElementById("af-msg") || document.getElementById("asm-msg")).textContent = e.message; return; }
   await asstChooseProduct(productId, title, { open: false });
-  await asstOpenAsset(assetId);
+  if (saved) return asstOpenAsset(assetId);
+  asst.pendingAsset = assetId;
+  asstSetStep("project");
 }

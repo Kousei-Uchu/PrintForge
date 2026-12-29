@@ -37,7 +37,7 @@ function asstMergePanel() {
     if (!box.isConnected || asst.product?.id !== productId) return;
     try {
       const s = await api(`/api/assisted/products/${productId}/project`);
-      if (s.state === "saved") { say("Saved. Carrying on with the saved project..."); await asstFileFirstLink(productId, title, s.asset_id); return; }
+      if (s.state === "saved") { say("Saved. Carrying on with the saved project..."); await asstFileFirstLink(productId, title, s.asset_id, true); return; }
       say(s.state === "saving" ? "The slicer is writing the file..." : `Waiting for you to press Save in the slicer. File: ${s.path}`);
     } catch (e) { say(e.message); }
     _asmTimer = setTimeout(watch, 2000);
