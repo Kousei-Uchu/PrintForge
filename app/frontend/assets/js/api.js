@@ -30,6 +30,9 @@ const _apiFlight = new Map();     // path -> Promise of the response in progress
 
 function apiForget() { _apiMemo.clear(); }
 
+// names this window, so it is not told about its own changes (live.js)
+const FORGE_WINDOW = Math.random().toString(36).slice(2);
+
 async function _apiSend(path, opts) {
   const res = await fetch(path, opts);
   let data = null;
@@ -43,7 +46,7 @@ async function _apiSend(path, opts) {
 
 async function api(path, options = {}) {
   const { ttl, ...rest } = options;
-  const opts = { headers: { "Content-Type": "application/json" }, ...rest };
+  const opts = { headers: { "Content-Type": "application/json", "X-Forge-Window": FORGE_WINDOW }, ...rest };
   if (opts.body && typeof opts.body !== "string") opts.body = JSON.stringify(opts.body);
   const method = (opts.method || "GET").toUpperCase();
   if (method !== "GET") {
