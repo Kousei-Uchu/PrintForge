@@ -1,6 +1,8 @@
 """Assisted mode (milestone 3, first slice): file picker, scene for the 3D viewer, product model, colour slots, variant colours."""
 from __future__ import annotations
 
+import base64
+import json
 from typing import Any
 
 from fastapi import APIRouter, Depends, Request
@@ -11,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_config, get_db, get_registry
 from app.core.config import AppConfig
-from app.core.exceptions import InvalidOperationError
+from app.core.exceptions import InvalidOperationError, NotFoundError
 from app.models.audit_log import record_audit
 from app.services.asset_indexer.formats import FormatRegistry
 from app.services.assisted import open_slicer
@@ -24,7 +26,9 @@ from app.services.render import renders as render_svc
 from app.services.render import scene_io
 from app.services.assisted import service as svc
 from app.services.assisted import slicing as slice_svc
+from app.services import jointlab
 from app.services.jointlab import product as jointlab_product
+from app.services.render import jointlab_render
 from app.services.slicing.service import job_dict, profile_dict
 from app.services.production.service import jsonable
 
@@ -538,3 +542,26 @@ def send_to_jointlab(product_id: int, body: PoseIn, db: Session = Depends(get_db
 @router.get("/api/assisted/products/{product_id}/jointlab/scenes")
 def jointlab_scenes(product_id: int, cfg: AppConfig = Depends(get_config)) -> list[str]:
     return jointlab_product.scenes(cfg, product_id)
+
+
+class PictureIn(BaseModel):
+    samples: int = Field(128, ge=1, le=4096)
+    preview: bool = False          # only the first variant, to check the pose
+
+
+@router.post("/api/assisted/products/{product_id}/jointlab/scenes/{name}/render", status_code=202)
+def render_variants(product_id: int, name: str, body: PictureIn, db: Session = Depends(get_db),
+                    cfg: AppConfig = Depends(get_config)) -> dict[str, Any]:
+    """One picture of this pose for every variant, each in its own filament colours. Blender runs one at a time."""
+    if name not in jointlab_product.scenes(cfg, product_id):          # also keeps the name inside the scenes folder
+        raise NotFoundError("that scene does not exist for this product")
+    folder = jointlab.home(cfg) / "scenes" / name
+    scene = json.loads((folder / "scene.json").read_text(encoding="utf-8"))
+    glb = base64.b64encode((folder / "model.glb").read_bytes()).decode()
+    variants, warnings = jointlab_product.variant_colours(svc.model_dict(db, product_id))
+    for title, swaps in variants[:1] if body.preview else variants:
+        jointlab_render.start(cfg, json.dumps(scene | {"recolour": swaps}), glb, body.samples, f"{name}|{title}"[:200])
+    record_audit(db, actor_type="user", action="jointlab.render", resource_type="product", resource_id=product_id,
+                 operation={"scene": name, "variants": len(variants), "preview": body.preview})
+    db.commit()
+    return {"warnings": warnings}

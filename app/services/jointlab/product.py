@@ -60,3 +60,24 @@ def scenes(cfg: AppConfig, product_id: int) -> list[str]:
         except (OSError, ValueError, KeyError, TypeError):
             continue                                     # half written or not ours
     return [f.parent.name for f in sorted(found, key=lambda f: f.stat().st_mtime, reverse=True)]
+
+
+def variant_colours(model: dict) -> tuple[list[tuple[str, list[list[str]]]], list[str]]:
+    """For each variant, the [file colour, variant's colour] swaps its picture needs. Also returns warnings.
+
+    The exported model only knows colours, not filament numbers, so two filaments that look the same in the
+    file cannot be given different colours.
+    """
+    original = {f["number"]: (f.get("colour") or "")[:7].lower() for f in model.get("file_filaments") or []}
+    out, warnings = [], []
+    for variant in model.get("variants") or []:
+        swaps: dict[str, str] = {}
+        for entry in variant.get("paint_colours") or []:
+            old = original.get(entry["paint_filament"])
+            new = ((entry.get("filament") or {}).get("colour_hex") or "")[:7].lower()
+            if not old or len(new) != 7:
+                continue                                                   # unfilled: keep the file's colour
+            if swaps.setdefault(old, new) != new:
+                warnings.append(f"{variant['title']}: two filaments are both {old} in the file, so one colour is shown for both")
+        out.append((variant["title"], [[a, b] for a, b in swaps.items()]))
+    return out or [("", [])], warnings

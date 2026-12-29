@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 
 MM = 0.001                      # Blender works in metres
@@ -33,6 +34,17 @@ def load(folder):
     if hashlib.sha256(model.read_bytes()).hexdigest() != scene["model"]["sha256"]:
         raise SystemExit("model.glb does not belong to this scene.json")
     return scene, model
+
+
+def recolour(attribute, swaps):
+    """Replace colours in a mesh's vertex colours: swaps is a list of [old hex, new hex]."""
+    values = np.empty(len(attribute.data) * 4, np.float32)
+    attribute.data.foreach_get("color", values)
+    values = values.reshape(-1, 4)
+    original = values[:, :3].copy()            # match against this, so one swap cannot feed another
+    for old, new in swaps:
+        values[np.abs(original - linear(old)).max(axis=1) < 0.006, :3] = linear(new)
+    attribute.data.foreach_set("color", values.ravel())
 
 
 def material(colour_attribute):
@@ -62,6 +74,8 @@ def add_parts(scene, model):
         obj.parent = None
         obj.matrix_world = Matrix.Scale(MM, 4) @ Matrix(part["matrix"]) @ undo
         colours = obj.data.color_attributes
+        if len(colours) and scene.get("recolour"):
+            recolour(colours[0], scene["recolour"])
         mat = material(colours[0].name if len(colours) else None)
         obj.data.materials.clear()
         obj.data.materials.append(mat)

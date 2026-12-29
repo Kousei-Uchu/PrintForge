@@ -32,19 +32,30 @@ async function asstStepPose() {
   } catch (e) { note.textContent = e.message; }
 }
 
+/* The renders list is newest first, so the first one seen for each variant is the latest. */
+function latestPerVariant(renders, scene) {
+  const seen = new Map();
+  for (const r of renders) if (r.name.split("|")[0] === scene && !seen.has(r.name)) seen.set(r.name, r);
+  return [...seen.values()];
+}
+
 /* Listed on the render step. Preview uses few samples so it is quick. */
 async function asstPosedScenes(list) {
   if (!list.isConnected) return;
   try {
     const [scenes, renders] = await Promise.all([api(`/api/assisted/products/${asst.product.id}/jointlab/scenes`), api("/api/jointlab/renders")]);
     list.innerHTML = scenes.map((name, i) => {
-      const r = renders.filter((x) => x.name === name);
+      const r = latestPerVariant(renders, name);
       return `<div class="card"><b>Picture ${scenes.length - i}</b>
-        <button data-render="${esc(name)}" data-samples="32">Preview</button> <button data-render="${esc(name)}" data-samples="128">Render</button>
-        ${r.map((x) => x.state === "done" ? `<img src="/api/jointlab/renders/${esc(x.id)}/image" alt="render" style="display:block;max-width:100%">` : `<p class="muted">${esc(x.error || x.state || "")}</p>`).join("")}</div>`;
+        <button data-render="${esc(name)}" data-samples="32">Preview one</button> <button data-render="${esc(name)}" data-samples="128">Render every variant</button>
+        ${r.map((x) => `<p><b>${esc(x.name.split("|")[1] || "")}</b> <span class="muted">${esc(x.error || (x.state === "done" ? "" : x.state || ""))}</span></p>` + (x.state === "done" ? `<img src="/api/jointlab/renders/${esc(x.id)}/image" alt="${esc(x.name.split("|")[1] || "render")}" style="display:block;max-width:100%">` : "")).join("")}</div>`;
     }).join("") || '<p class="muted">No scenes yet. Go back to Pose and press Export scene.</p>';
     list.querySelectorAll("[data-render]").forEach((b) => b.onclick = async () => {
-      try { await api(`/api/jointlab/scenes/${encodeURIComponent(b.dataset.render)}/render`, { method: "POST", body: { samples: Number(b.dataset.samples) } }); }
+      try {
+        const out = await api(`/api/assisted/products/${asst.product.id}/jointlab/scenes/${encodeURIComponent(b.dataset.render)}/render`,
+          { method: "POST", body: { samples: Number(b.dataset.samples), preview: b.dataset.samples === "32" } });
+        if (out.warnings.length) b.insertAdjacentHTML("afterend", `<p class="muted">${out.warnings.map(esc).join("<br>")}</p>`);
+      }
       catch (e) { b.insertAdjacentHTML("afterend", ` <span class="tag bad">${esc(e.message)}</span>`); }
     });
   } catch (e) { list.textContent = e.message; }
