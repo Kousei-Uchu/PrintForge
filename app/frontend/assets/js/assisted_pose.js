@@ -1,16 +1,16 @@
 "use strict";
 /* The guided flow's JointLab steps: solve in the background, pose and light, then render the exported scenes. */
 
-const asstSent = new Map();   // "product:asset" -> promise of the posing page's address, so a file is solved once
+let asstSent = null;          // the last file sent: { key, url: promise }. Sending a file also shows it in every open viewer.
 
 function asstSendToJointlab() {
   const product = asst.product.id, asset = asst.asset.asset_id, key = `${product}:${asset}`;
-  if (!asstSent.has(key)) {
-    const sent = api(`/api/assisted/products/${product}/jointlab`, { method: "POST", body: { asset_id: asset } }).then((r) => r.url);
-    sent.catch(() => asstSent.delete(key));                        // a failure can be tried again
-    asstSent.set(key, sent);
+  if (asstSent?.key !== key) {
+    const url = api(`/api/assisted/products/${product}/jointlab`, { method: "POST", body: { asset_id: asset } }).then((r) => r.url);
+    const sent = asstSent = { key, url };
+    url.catch(() => { if (asstSent === sent) asstSent = null; });     // a failure can be tried again
   }
-  return asstSent.get(key);
+  return asstSent.url;
 }
 
 async function asstStepPose() {

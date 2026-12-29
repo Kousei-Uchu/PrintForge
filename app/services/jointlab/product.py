@@ -43,7 +43,7 @@ def send(s: Session, cfg: AppConfig, registry: FormatRegistry, product_id: int, 
         body = _copy(cfg, registry, asset, Path(tmp) / "a").read_bytes()
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))       # never proxy localhost
     try:
-        with opener.open(urllib.request.Request(f"{app['url']}api/models?name={_name(product_id)}", data=body,
+        with opener.open(urllib.request.Request(f"{app['url']}api/models?show=1&name={_name(product_id)}", data=body,
                                                 method="POST"), timeout=120) as reply:
             return f"{app['url']}?id={json.load(reply)['id']}"
     except (OSError, ValueError, KeyError) as exc:
