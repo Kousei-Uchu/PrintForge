@@ -24,6 +24,7 @@ from typing import Any, Callable
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.core import notify
 from app.core.config import ShopifyConfig
 from app.core.database import utcnow
 from app.core.exceptions import ForgeError, ScanAlreadyRunningError
@@ -108,6 +109,7 @@ class ShopifySynchroniser:
 
     # ------------------------------------------------------------------ run
 
+    @notify.announces
     def run(self, run_id: int) -> str:
         session = self._s = self._sf()
         status, error_text = "failed", None

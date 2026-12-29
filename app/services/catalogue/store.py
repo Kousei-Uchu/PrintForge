@@ -17,6 +17,7 @@ from typing import Any, Callable
 
 import httpx
 
+from app.core import notify
 from app.core.config import AppConfig, CatalogueSourceConfig
 from app.core.exceptions import NotFoundError
 from app.services.catalogue import fetch, parse
@@ -216,6 +217,7 @@ class CatalogueManager:
         with self._lock:
             self._run.update(kw)
 
+    @notify.announces
     def _work(self, names: list[str], force: bool) -> None:
         errors: dict[str, str] = {}
         for n in names:

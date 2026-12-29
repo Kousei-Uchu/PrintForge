@@ -18,6 +18,7 @@ from typing import Any, Callable
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
+from app.core import notify
 from app.core.config import AppConfig
 from app.models.asset import Asset
 from app.models.library import ProjectGroup
@@ -190,6 +191,7 @@ class LibraryAnalyser:
         if t:
             t.join(timeout)
 
+    @notify.announces
     def _run(self, steps: tuple[str, ...], force: bool) -> None:
         result: dict[str, Any] = {}
         try:

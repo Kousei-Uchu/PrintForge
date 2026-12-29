@@ -15,6 +15,7 @@ from typing import Any, Callable
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.core import notify
 from app.core.config import AppConfig
 from app.core.database import utcnow
 from app.core.exceptions import ForgeError, InvalidOperationError, NotFoundError
@@ -269,6 +270,7 @@ class SliceManager:
                     log.exception("could not record statistics for slice job %s", job_id)
             s.commit()
 
+    @notify.announces
     def _run(self, job_id: int) -> None:
         try:
             self._run_inner(job_id)

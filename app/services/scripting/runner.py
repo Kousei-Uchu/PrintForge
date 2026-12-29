@@ -19,6 +19,7 @@ from collections import OrderedDict
 from pathlib import Path
 from typing import Any
 
+from app.core import notify
 from app.core.config import AppConfig
 from app.core.exceptions import ForgeError
 from app.services.slicing import cli
@@ -129,6 +130,7 @@ class ScriptRunner:
         except OSError:
             pass
 
+    @notify.announces
     def _watch(self, run: Run) -> None:
         deadline = run.started_at + run.timeout
         while run.proc and run.proc.poll() is None:

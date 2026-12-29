@@ -13,6 +13,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from app.core import notify
 from app.core.config import AppConfig
 from app.core.exceptions import InvalidOperationError, NotFoundError
 from app.services.render import builder
@@ -57,6 +58,7 @@ def save(cfg: AppConfig, scene_text: str, glb_base64: str) -> Path:
     return folder
 
 
+@notify.announces
 def _run(exe: str, folder: Path, samples: int, name: str) -> None:
     try:
         _write(folder, state="rendering", name=name)

@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from sqlalchemy import or_, select, update
+from app.core import notify
 from app.services.scripting import zone
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -129,6 +130,7 @@ class AssetScanner:
 
     # ------------------------------------------------------------------ entry point
 
+    @notify.announces
     def run(self, run_id: int) -> str:
         """Execute the scan for an existing ScanRun row. Returns the final status."""
         self._run_id = run_id

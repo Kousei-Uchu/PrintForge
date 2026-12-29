@@ -21,6 +21,7 @@ from pydantic import BaseModel, ValidationError
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.core import notify
 from app.core.config import AppConfig
 from app.core.database import utcnow
 from app.core.exceptions import ForgeError, InvalidOperationError, NotFoundError, PermissionDeniedError
@@ -716,6 +717,8 @@ class JobEngine:
         while not self._stop.is_set():
             try:
                 did = self.run_once()
+                if did:
+                    notify.notify()
             except Exception:  # noqa: BLE001 - the worker must survive anything a single job does
                 log.exception("job worker error")
                 did = False

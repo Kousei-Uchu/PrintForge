@@ -19,6 +19,7 @@ from typing import Any, Callable
 import numpy as np
 from sqlalchemy.orm import Session
 
+from app.core import notify
 from app.core.config import AppConfig
 from app.core.exceptions import InvalidOperationError, NotFoundError
 from app.services.asset_indexer.formats import FormatRegistry
@@ -211,6 +212,7 @@ class SceneBuilder:
         if t:
             t.join(timeout)
 
+    @notify.announces
     def _run(self, work: Callable[[Session, Callable[[str], None]], Any]) -> None:
         try:
             with self._sf() as s:

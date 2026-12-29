@@ -24,7 +24,7 @@
     if (document.getElementById("live-note")) return;
     const b = document.createElement("button");
     b.id = "live-note"; b.className = "live-note";
-    b.textContent = "Changed in another window. Reload this page";
+    b.textContent = "Something changed. Reload this page";
     b.onclick = redraw;
     document.body.appendChild(b);
   }
