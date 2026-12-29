@@ -1,9 +1,9 @@
-"""Product renders with Blender Cycles (0.32.0, D63): one image per variant, from the scene the owner posed and framed.
+"""Product renders with Blender Cycles (0.32.0, D63): one image per variant, from the scene the owner framed.
 
-A render run opens the saved scene (never saves it), recolours the colour-slot materials for each variant, applies the chosen saved pose, uses the
-chosen camera (or an automatic three-quarter view framed on the posed model), adds a plain studio set-up (the scene has none), and renders with Cycles
+A render run opens the saved scene (never saves it), recolours the colour-slot materials for each variant, uses the
+chosen camera (or an automatic three-quarter view framed on the model), adds a plain studio set-up (the scene has none), and renders with Cycles
 and the denoiser. Images and an index (`renders.json`) are kept in `data/render/product_<id>/renders/`; nothing is uploaded anywhere. Rendering the same
-variant, camera and pose again replaces that image."""
+variant, camera again replaces that image."""
 from __future__ import annotations
 
 import json
@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 from app.core.config import AppConfig
 from app.core.exceptions import InvalidOperationError, NotFoundError
 from app.models.product import Variant
-from app.models.product_model import ProductCamera, ProductModel, ProductPose
+from app.models.product_model import ProductCamera, ProductModel
 from app.models.production import PrintStatistics
 from app.services.asset_indexer.formats import FormatRegistry
 from app.services.render import builder, scene_io, scene_spec
@@ -50,10 +50,8 @@ def _write_index(cfg: AppConfig, product_id: int, items: list[dict[str, Any]]) -
 
 
 def overview(s: Session, cfg: AppConfig, product_id: int) -> dict[str, Any]:
-    m = s.scalar(select(ProductModel).where(ProductModel.product_id == product_id))
-    poses = sorted({p.name for p in s.scalars(select(ProductPose).where(ProductPose.product_model_id == m.id))}) if m else []
     items = [dict(i, present=(renders_dir(cfg, product_id) / i["file"]).is_file()) for i in read_index(cfg, product_id)]
-    return {"renders": sorted(items, key=lambda i: i["rendered_at"], reverse=True), "cameras": scene_io.list_cameras(s, product_id), "pose_names": poses,
+    return {"renders": sorted(items, key=lambda i: i["rendered_at"], reverse=True), "cameras": scene_io.list_cameras(s, product_id), 
             "defaults": {"width": cfg.render.width, "height": cfg.render.height, "samples": cfg.render.samples, "use_gpu": cfg.render.use_gpu}}
 
 
@@ -74,18 +72,6 @@ def delete_render(cfg: AppConfig, product_id: int, filename: str) -> None:
         raise NotFoundError("no such render")
     (renders_dir(cfg, product_id) / filename).unlink(missing_ok=True)
     _write_index(cfg, product_id, keep)
-
-
-def _pose_values(s: Session, m: ProductModel, name: str | None) -> dict[str, Any]:
-    if not name:
-        return {}
-    rows = list(s.scalars(select(ProductPose).where(ProductPose.product_model_id == m.id, ProductPose.name == name)))
-    if not rows:
-        raise InvalidOperationError(f"there is no saved pose called '{name}'")
-    out: dict[str, Any] = {}
-    for r in rows:
-        out.update(r.values_json or {})
-    return out
 
 
 def layer_source(s: Session, product_id: int, asset_id: int | None) -> dict[str, Any] | None:
@@ -127,8 +113,6 @@ def render(s: Session, cfg: AppConfig, registry: FormatRegistry, product_id: int
         variants.append(v)
     if not variants:
         variants = [None]                                              # no variant chosen: the slots' placeholder filaments
-    pose_name = (params.get("pose") or "").strip() or None
-    pose = _pose_values(s, m, pose_name)
     cam_row = None
     if params.get("camera_id"):
         cam_row = s.get(ProductCamera, params["camera_id"])
@@ -159,14 +143,14 @@ def render(s: Session, cfg: AppConfig, registry: FormatRegistry, product_id: int
             look = dict(look, strength=float(params.get("printed_look_strength") or 1.0))
     out_dir = renders_dir(cfg, product_id)
     out_dir.mkdir(parents=True, exist_ok=True)
-    stamp = f"{_slug(cam_row.name) if cam_row else 'auto'}_{_slug(pose_name) if pose_name else 'rest'}" + ("_layers" if look else "")
+    stamp = f"{_slug(cam_row.name) if cam_row else 'auto'}" + ("_layers" if look else "")
     jobs, meta = [], {}
     for v in variants:
         slots, _of = scene_spec.slot_definitions(s, m, v.id if v else None)
         paint = scene_spec.paint_definitions(s, v.id if v else None, [int(x["number"]) for x in manifest.get("paint", [])], manifest.get("project_filaments", []))
         fname = f"{'v%d' % v.id if v else 'placeholders'}_{stamp}.png"
         job_id = fname
-        jobs.append({"id": job_id, "out": str(out_dir / ("tmp_" + fname)), "slots": {x["name"]: x["material"] for x in slots}, "paint": {str(n): d["material"] for n, d in paint.items()}, "pose": pose, "camera": camera,
+        jobs.append({"id": job_id, "out": str(out_dir / ("tmp_" + fname)), "slots": {x["name"]: x["material"] for x in slots}, "paint": {str(n): d["material"] for n, d in paint.items()}, "camera": camera,
                      "width": width, "height": height, "samples": samples, "denoise": cfg.render.denoise, "background": background,
                      "layers": {"runs": look["runs"], "strength": look["strength"]} if look else None})
         meta[job_id] = {"file": fname, "variant_id": v.id if v else None, "variant_title": (v.title if v else None) or ("placeholders" if v is None else f"variant {v.id}"),
@@ -200,7 +184,7 @@ def render(s: Session, cfg: AppConfig, registry: FormatRegistry, product_id: int
                 raise InvalidOperationError(f"Blender reported {info['file']} but the image file was not written")
             final = out_dir / info["file"]
             tmp.replace(final)
-            entry = dict(info, camera=cam_row.name if cam_row else "automatic three-quarter view", camera_id=cam_row.id if cam_row else None, pose=pose_name,
+            entry = dict(info, camera=cam_row.name if cam_row else "automatic three-quarter view", camera_id=cam_row.id if cam_row else None,
                          width=width, height=height, samples=samples, background=background, denoise=cfg.render.denoise, device=result.get("device"),
                          blender=result.get("blender"), seconds=img["seconds"], size_bytes=final.stat().st_size, rendered_at=datetime.now(timezone.utc).isoformat(),
                          printed_look=({k: look[k] for k in ("statistics_id", "layers", "total_height_mm", "strength")} if look else None),
@@ -215,5 +199,5 @@ def render(s: Session, cfg: AppConfig, registry: FormatRegistry, product_id: int
     if look_note:
         warnings.append(look_note)
     if made and made[0]["scene_out_of_date"]:
-        warnings.append("the scene is older than your model: rebuild it (step 7) if you want the latest joints, slots and filament changes in the renders")
+        warnings.append("the scene is older than your model: rebuild it (step 7) if you want the latest slots and filament changes in the renders")
     return {"images": made, "device": result.get("device"), "warnings": warnings}

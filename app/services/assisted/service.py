@@ -1,5 +1,5 @@
 """Assisted mode, first slice (milestone 3): pick the file for a product, say which objects in it are ONE product, define colour slots
-and map each variant's filaments. Joint detection, plates and slicing come in later slices (see ROADMAP.md / DECISIONS D36)."""
+and map each variant's filaments. Plates and slicing come in later slices (see ROADMAP.md / DECISIONS D36)."""
 from __future__ import annotations
 
 import zipfile

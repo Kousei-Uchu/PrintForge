@@ -98,12 +98,12 @@ def register(reg: ToolRegistry) -> None:
                                "progress": j.progress, "parent_job_id": j.parent_job_id} for j in s.scalars(q)]}
 
     class RunAutopilot(BaseModel):
-        steps: list[str] | None = Field(None, description="subset of: presets, scan, analyse, shopify, match, models, joints, slice, render; omitted = all the steps set in the configuration")
+        steps: list[str] | None = Field(None, description="subset of: presets, scan, analyse, shopify, match, models, slice, render; omitted = all the steps set in the configuration")
         product_ids: list[int] = Field(default_factory=list, max_length=5000, description="only these products; empty = all products")
 
     @tool(reg, "run_autopilot",
           "Start the whole pipeline in the background: read the slicers' presets, scan the library folders, analyse files, sync Shopify, match files to products "
-          "(confirming only clear matches), save product models, detect and confirm joints, slice, render, then write a report and notify the owner. "
+          "(confirming only clear matches), save product models, slice, render, then write a report and notify the owner. "
           "Returns a job id at once; use get_autopilot_status to follow it.",
           RunAutopilot, "admin", mutates=True)
     def run_autopilot(ctx: ToolContext, a: RunAutopilot) -> Any:

@@ -61,11 +61,10 @@ function asstRender() {
     { id: "pick", n: 1, label: "Pick product" },
     { id: "file", n: 2, label: "Find file" },
     { id: "blender-select", n: 3, label: "Select objects" },
-    { id: "joints", n: 4, label: "Joints" },
-    { id: "colours", n: 5, label: "Colours" },
-    { id: "slice", n: 6, label: "Slice" },
-    { id: "render", n: 7, label: "Render" },
-    { id: "done", n: 8, label: "Done" },
+    { id: "colours", n: 4, label: "Colours" },
+    { id: "slice", n: 5, label: "Slice" },
+    { id: "render", n: 6, label: "Render" },
+    { id: "done", n: 7, label: "Done" },
   ];
   const cur = steps.find((s) => s.id === asst.step) || steps[0];
   view.innerHTML = `
@@ -74,7 +73,6 @@ function asstRender() {
   if (asst.step === "pick") asstStepPick();
   else if (asst.step === "file") asstStepFile();
   else if (asst.step === "blender-select") asstStepBlenderSelect();
-  else if (asst.step === "joints") asstStepJoints();
   else if (asst.step === "colours") asstStepColours();
   else if (asst.step === "slice") asstStepSlice();
   else if (asst.step === "render") asstStepRender();
@@ -271,8 +269,7 @@ async function asstConfirmSelection(objectIds) {
     const objects = unique.map((object_id) => ({ object_id, quantity: 1 }));
     asst.model = await api(`/api/products/${asst.product.id}/model`, { method: "PUT", body: { asset_id: asst.asset.asset_id, objects, notes: null } });
     asst.selected = new Map(unique.map((id) => [id, 1]));
-    // move to joints step and start detection
-    asst.step = "joints";
+    asst.step = "colours";
     asstRender();
   } catch (e) {
     asst.step = "blender-select";
@@ -283,63 +280,11 @@ async function asstConfirmSelection(objectIds) {
   }
 }
 
-let _asstJointPoll = null;
-async function asstStepJoints() {
-  const box = document.getElementById("as-step");
-  box.innerHTML = `
-    <div class="as-chosen"><div><div class="muted">Product</div><b>${esc(asst.product.title)}</b></div><span class="spacer"></span><button class="ghost" id="as-back">Back</button></div>
-    <h2>Joints</h2>
-    <div id="as-joints-status" class="muted"><div class="progress"><i></i></div>Detecting joints...</div>
-    <div class="banner" style="margin-top:12px"><b>In Blender</b><br>1. Click <b>Show joints</b> (or <b>Find more joints</b>) in the Forge tab.<br>2. Joint markers appear in the scene.<br>3. Select the markers for joints that <b>do exist</b>.<br>4. Click <b>Confirm selected joints (Done)</b> in Blender, or <b>Find more joints</b>.</div>
-    <div class="as-actions" style="margin-top:12px"><button id="as-joints-detect">Find more joints</button><button class="primary" id="as-joints-done">Done</button></div>`;
-  document.getElementById("as-back").onclick = () => { clearTimeout(_asstJointPoll); asstSetStep("blender-select"); };
-  document.getElementById("as-joints-detect").onclick = () => asstDetectJoints(false);
-  document.getElementById("as-joints-done").onclick = () => { clearTimeout(_asstJointPoll); asstSetStep("colours"); };
-  asstDetectJoints(true); // fire and forget; UI polls for results
-  asstPollJointConfirmation();
-}
-
-async function asstDetectJoints(initial) {
-  const st = document.getElementById("as-joints-status");
-  if (st) st.innerHTML = '<div class="progress"><i></i></div>Detecting joints... (this can take a minute for complex models)';
-  try {
-    await api(`/api/products/${asst.product.id}/joints/detect`, { method: "POST", body: { object_ids: null } });
-    await asstRefreshJointStatus();
-  } catch (e) {
-    if (st) st.innerHTML = `<span class="tag bad">${esc(e.message)}</span> <button class="ghost" id="as-joints-retry">Try again</button>`;
-    const rb = document.getElementById("as-joints-retry"); if (rb) rb.onclick = () => asstDetectJoints(false);
-  }
-}
-
-async function asstRefreshJointStatus(detectResult) {
-  const st = document.getElementById("as-joints-status");
-  try {
-    const data = await api(`/api/products/${asst.product.id}/joints`);
-    const joints = data.joints || [];
-    const counts = data.counts || {};
-    const found = joints.length;
-    if (st) st.innerHTML = found
-      ? `<b>${found}</b> joint(s) found. <span class="tag ok">${counts.confirmed || 0} confirmed</span> <span class="tag">${counts.candidate || 0} candidate</span> <span class="tag">${counts.rejected || 0} rejected</span><div class="muted" style="margin-top:6px">Select the real joints in Blender and click <b>Confirm selected joints (Done)</b>. Use <b>Find more joints</b> if something is missing.</div>`
-      : `<span class="muted">No joints detected. If this product has joints, click <b>Find more joints</b>, or click <b>Done</b> to continue.</span>`;
-  } catch (e) {
-    if (st) st.innerHTML = `<span class="tag bad">${esc(e.message)}</span>`;
-  }
-}
-
-async function asstPollJointConfirmation() {
-  clearTimeout(_asstJointPoll);
-  if (asst.step !== "joints") return;
-  try {
-    await asstRefreshJointStatus();
-  } catch (_) {}
-  _asstJointPoll = setTimeout(asstPollJointConfirmation, 2000);
-}
-
 async function asstStepColours() {
   const box = document.getElementById("as-step");
   box.innerHTML = `<div class="as-chosen"><div><div class="muted">Product</div><b>${esc(asst.product.title)}</b></div><span class="spacer"></span><button class="ghost" id="as-back">Back</button></div>
     <h2>Colours</h2><div class="muted">Loading colours...</div>`;
-  document.getElementById("as-back").onclick = () => asstSetStep("joints");
+  document.getElementById("as-back").onclick = () => asstSetStep("blender-select");
   try {
     const [model, fils] = await Promise.all([
       api(`/api/products/${asst.product.id}/model`),
@@ -365,7 +310,7 @@ function asstRenderColours() {
     box.innerHTML = `<div class="as-chosen"><div><div class="muted">Product</div><b>${esc(asst.product.title)}</b></div><span class="spacer"></span><button class="ghost" id="as-back">Back</button></div>
       <h2>Colours</h2><p class="muted">No colour slots found in this file.</p>
       <div class="as-actions"><button class="primary" id="as-next">Next</button></div>`;
-    document.getElementById("as-back").onclick = () => asstSetStep("joints");
+    document.getElementById("as-back").onclick = () => asstSetStep("blender-select");
     document.getElementById("as-next").onclick = () => asstSetStep("slice");
     return;
   }
@@ -392,7 +337,7 @@ function asstRenderColours() {
     <div id="as-colours">${variantBlocks || '<div class="muted">No variants found.</div>'}</div>
     <div id="as-colmsg" class="muted" style="margin-top:8px"></div>
     <div class="as-actions" style="margin-top:12px"><button class="primary" id="as-next">Next</button></div>`;
-  document.getElementById("as-back").onclick = () => asstSetStep("joints");
+  document.getElementById("as-back").onclick = () => asstSetStep("blender-select");
   document.getElementById("as-next").onclick = () => asstSetStep("slice");
 
   box.querySelectorAll("[data-map]").forEach((sel) => {
@@ -490,7 +435,7 @@ async function asstStepRender() {
   const box = document.getElementById("as-step");
   box.innerHTML = `<div class="as-chosen"><div><div class="muted">Product</div><b>${esc(asst.product.title)}</b></div><span class="spacer"></span><button class="ghost" id="as-back">Back</button></div>
     <h2>Render in Blender</h2>
-    <p class="muted">Build/open the render scene in Blender. Pose the armature, set camera and lighting, then render. Save poses/camera/lighting setups in Blender.</p>
+    <p class="muted">Build/open the render scene in Blender. Set the camera and lighting, then render. Posing is done in Pose &amp; render.</p>
     <div class="as-actions"><button id="as-render-open">Open render scene in Blender</button><button id="as-render-build">Build render scene</button></div>
     <div id="as-render-msg" class="muted" style="margin-top:8px"></div>
     <div class="as-actions" style="margin-top:14px"><button class="primary" id="as-render-done">Done</button></div>`;
@@ -515,7 +460,7 @@ function asstStepDone() {
     <div class="banner ok"><b>Saved.</b> Product setup is complete for this pass.</div>
     <div class="as-actions" style="margin-top:12px"><button class="primary" id="as-next-product">Pick next product</button></div>`;
   document.getElementById("as-next-product").onclick = () => {
-    clearTimeout(_asstSelPoll); clearTimeout(_asstJointPoll); clearTimeout(_asstSlicePoll);
+    clearTimeout(_asstSelPoll); clearTimeout(_asstSlicePoll);
     asst.product = null; asst.model = null; asst.scene = null; asst.asset = null; asst.selected = new Map();
     asstSetStep("pick");
   };

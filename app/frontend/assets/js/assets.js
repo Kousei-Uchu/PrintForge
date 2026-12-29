@@ -223,7 +223,7 @@ async function pollScan(initial = false) {
 }
 
 
-// --- Autopilot (0.47.0): one click runs scan -> match -> models -> joints -> slice -> render in the background and reports when done ------------------
+// --- Autopilot (0.47.0): one click runs scan -> match -> models -> slice -> render in the background and reports when done ------------------
 let _autoTimer = null;
 async function dashAutopilot(box) {
   if (!box) return;
@@ -237,7 +237,7 @@ async function dashAutopilot(box) {
       <div class="muted">${(j.events || []).slice(-4).map((e) => esc(e.message || "")).join("<br>")}</div>
       <div class="toolbar"><button id="ap-cancel">Stop</button></div>`;
   } else {
-    body = `<p class="lead">Reads your slicer presets, scans your folders, matches files, sets up models and joints, slices and renders everything it can. You get a notification and a report when it ends. Safe to leave running.</p>
+    body = `<p class="lead">Reads your slicer presets, scans your folders, matches files, sets up models, slices and renders everything it can. You get a notification and a report when it ends. Safe to leave running.</p>
       <div class="toolbar"><button class="primary" id="ap-run">Run everything</button></div>`;
     if (j && j.status === "completed") body += `<p><span class="tag ok">last run</span> ${esc(j.summary || "finished")} ${j.has_report ? `<a href="/api/autopilot/report/${j.id}" target="_blank">Open the report</a>` : ""}</p>${tags(j.needs_you, "needs")}${tags(j.problems, "bad")}`;
     else if (j && (j.status === "failed" || j.status === "cancelled")) body += `<p><span class="tag bad">last run ${esc(j.status)}</span> ${esc((j.error && j.error.message) || "")}</p>`;

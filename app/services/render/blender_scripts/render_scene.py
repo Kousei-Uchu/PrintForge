@@ -1,7 +1,7 @@
 """Runs INSIDE Blender:  blender -b --factory-startup --python render_scene.py -- <spec.json> <scripts folder>
 
 Opens the saved scene (never saves it), and for each job in the spec: sets the colour slots' materials from the recipes given (that is how one
-scene makes every variant), puts the joints in the pose given, frames the camera (Forge's automatic three-quarter view, or the camera given),
+scene makes every variant), frames the camera (Forge's automatic three-quarter view, or the camera given),
 adds a plain studio set-up (soft world light, three area lights, a floor) because the scene has none, and renders with Cycles and the denoiser to a
 PNG. With the printed look on, layer lines are added to the materials from the slicer's saved layer heights (a bump that follows the layers, see
 layer_image and add_layer_nodes). One FORGE_PROGRESS: line per finished image, one FORGE_RESULT: line at the end. Verified in Blender 5.0.1 (CPU) only (D63)."""
@@ -250,9 +250,7 @@ def main():
                         mat.name = orig.name + " (layers)"
                         add_layer_nodes(mat, list(o["forge_layer_axis"]), o["forge_layer_zero"], total, img, layers.get("strength", 1.0), 0.3 * mean_h)
                         o.data.materials[i] = mat
-        missing = fc.apply_pose(job.get("pose"))
-        if missing:
-            fc.warn("pose joints not in the scene: %s" % ", ".join(str(m) for m in missing))
+        bpy.context.view_layer.update()
         lo, hi = bounds()
         add_studio(lo, hi, job["background"] == "transparent")
         make_camera(job, lo, hi)

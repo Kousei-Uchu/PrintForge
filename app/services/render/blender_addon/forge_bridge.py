@@ -3,14 +3,13 @@
 Install: Blender > Edit > Preferences > Add-ons > Install from Disk... > this file (Forge also serves it at /api/blender-addon). Open a Forge scene
 (the 'Open in Blender' button in Forge), then use the Forge tab in the 3D viewport's sidebar (N).
 
-  Pose     select the posing skeleton, turn its bones in Pose mode (or use the sliders), rest pose.
   Camera   add a camera framed on the figure (three-quarter, front, side, top, close) or from the current view.
   Lights   one-click light set-ups; Forge's renders use the lights named 'Forge light ...' instead of its plain studio set.
-  Sync     saves the .blend and asks Forge to read it back: cameras, and the pose under a name you give (Forge must be running).
+  Sync     saves the .blend and asks Forge to read it back: cameras (Forge must be running).
 
 Written against Blender 4.x/5.x names; not run in Blender yet. It only talks to Forge at the address in its preferences (default http://127.0.0.1:8765)."""
 bl_info = {"name": "Forge Bridge", "author": "Forge", "version": (1, 0, 0), "blender": (4, 0, 0), "location": "3D Viewport > Sidebar > Forge",
-           "description": "Pose, camera and light helpers for scenes built by Forge", "category": "3D View"}
+           "description": "Camera and light helpers for scenes built by Forge", "category": "3D View"}
 
 import json
 import math
@@ -50,48 +49,9 @@ def figure_box():
     return lo, hi
 
 
-def rigs():
-    return [o for o in bpy.data.objects if o.type == "ARMATURE" and o.get("forge_rig")]
-
-
 def clear_named(prefix, kind):
     for o in [o for o in bpy.data.objects if o.type == kind and o.name.startswith(prefix)]:
         bpy.data.objects.remove(o, do_unlink=True)
-
-
-class FORGE_OT_select_rig(bpy.types.Operator):
-    bl_idname, bl_label, bl_description = "forge.select_rig", "Pose the figure", "Select the posing skeleton and enter Pose mode"
-
-    def execute(self, context):
-        rs = rigs()
-        if not rs:
-            self.report({"WARNING"}, "This scene has no Forge posing skeleton (rebuild the scene in Forge)")
-            return {"CANCELLED"}
-        if context.object and context.object.mode != "OBJECT":
-            bpy.ops.object.mode_set(mode="OBJECT")
-        for o in context.selected_objects:
-            o.select_set(False)
-        ao = rs[0]
-        ao.select_set(True)
-        context.view_layer.objects.active = ao
-        bpy.ops.object.mode_set(mode="POSE")
-        return {"FINISHED"}
-
-
-class FORGE_OT_rest_pose(bpy.types.Operator):
-    bl_idname, bl_label, bl_description = "forge.rest_pose", "Rest pose", "Put every joint back at 0 (the file's own assembled position)"
-
-    def execute(self, context):
-        for ao in rigs():
-            for pb in ao.pose.bones:
-                pb.rotation_mode = "XYZ"
-                pb.rotation_euler = (0.0, 0.0, 0.0)
-        for e in bpy.data.objects:
-            if e.type == "EMPTY" and ("forge_joint_id" in e.keys() or "forge_connection_id" in e.keys()) and "forge_rig_bone" not in e.keys():
-                e.rotation_mode = "XYZ"
-                e.rotation_euler = (0.0, 0.0, 0.0)
-        context.view_layer.update()
-        return {"FINISHED"}
 
 
 CAMERAS = {"THREE_QUARTER": ((-1.0, -1.2, 0.7), "Three-quarter"), "FRONT": ((0.0, -1.0, 0.25), "Front"), "SIDE": ((1.0, 0.0, 0.25), "Side"),
@@ -183,7 +143,7 @@ class FORGE_OT_remove_lights(bpy.types.Operator):
 
 
 class FORGE_OT_sync(bpy.types.Operator):
-    bl_idname, bl_label, bl_description = "forge.sync", "Save and send to Forge", "Save the .blend and have Forge read back its cameras and pose"
+    bl_idname, bl_label, bl_description = "forge.sync", "Save and send to Forge", "Save the .blend and have Forge read back its cameras"
 
     def execute(self, context):
         pid = context.scene.get("forge_product_id")
@@ -194,9 +154,8 @@ class FORGE_OT_sync(bpy.types.Operator):
             self.report({"ERROR"}, "Save the scene first (it should be the one Forge opened)")
             return {"CANCELLED"}
         bpy.ops.wm.save_mainfile()
-        name = (context.scene.forge_pose_name or "").strip()
         req = urllib.request.Request("%s/api/products/%d/render-scene/read-back" % (forge_url(context), int(pid)), method="POST",
-                                     data=json.dumps({"pose_name": name or None}).encode(), headers={"Content-Type": "application/json"})
+                                     data=b"{}", headers={"Content-Type": "application/json"})
         try:
             urllib.request.urlopen(req, timeout=10).read()
         except urllib.error.HTTPError as exc:
@@ -205,7 +164,7 @@ class FORGE_OT_sync(bpy.types.Operator):
         except Exception as exc:
             self.report({"ERROR"}, "Could not reach Forge at %s (%s)" % (forge_url(context), exc))
             return {"CANCELLED"}
-        self.report({"INFO"}, "Saved; Forge is reading the cameras%s" % (" and saving the pose '%s'" % name if name else ""))
+        self.report({"INFO"}, "Saved; Forge is reading the cameras")
         return {"FINISHED"}
 
 
@@ -292,140 +251,6 @@ def _matrix_from_row_major(m):
 
 
 
-
-_JOINT = {"names": [], "product_id": None}
-
-
-def _clear_joints():
-    for name in list(_JOINT.get("names") or []):
-        o = bpy.data.objects.get(name)
-        if o is not None:
-            bpy.data.objects.remove(o, do_unlink=True)
-    _JOINT["names"] = []
-
-
-def _show_joints(context, product_id):
-    data = _forge_get_json(context, "/api/products/%d/joints" % int(product_id))
-    joints = data.get("joints") or []
-    _clear_joints()
-    col = _ensure_collection("Forge Joints")
-    try:
-        col.hide_viewport = False
-        col.hide_render = False
-    except Exception:
-        pass
-    made = 0
-    for j in joints:
-        centre = j.get("centre") or [0, 0, 0]
-        oid = j.get("object_id")
-        parent = None
-        for name in _LIVE.get("object_names") or []:
-            o = bpy.data.objects.get(name)
-            if o and o.get("forge_object_id") == oid:
-                parent = o
-                try:
-                    o.hide_set(False); o.hide_viewport = False
-                except Exception:
-                    pass
-                break
-        status = j.get("status") or "candidate"
-        kind = j.get("effective_kind") or j.get("kind") or "joint"
-        name = "ForgeJoint_%s_%s" % (kind, j.get("id"))
-
-        # main marker
-        emp = bpy.data.objects.new(name, None)
-        emp.empty_display_type = 'SPHERE'
-        emp.empty_display_size = max(10.0, float(j.get("radius_a_mm") or 2.0) * 2.5)  # mm in local space
-        emp.show_in_front = True
-        emp.location = (float(centre[0]), float(centre[1]), float(centre[2]))
-        emp["forge_joint_id"] = int(j.get("id"))
-        emp["forge_joint_kind"] = kind
-        emp["forge_joint_status"] = status
-        col.objects.link(emp)
-        if parent is not None:
-            emp.parent = parent
-            emp.matrix_parent_inverse.identity()
-            emp.location = (float(centre[0]), float(centre[1]), float(centre[2]))
-        try:
-            if status == "confirmed":
-                emp.color = (0.2, 1.0, 0.2, 1.0)
-            elif status == "rejected":
-                emp.color = (1.0, 0.2, 0.2, 1.0)
-            else:
-                emp.color = (1.0, 0.8, 0.1, 1.0)  # candidate = yellow
-        except Exception:
-            pass
-        _JOINT["names"].append(emp.name)
-        made += 1
-
-        # axis line for revolute joints
-        axis = j.get("axis")
-        if axis and kind == "revolute":
-            r = max(4.0, float(j.get("radius_a_mm") or 2.0) * 2.0)
-            p1 = (float(centre[0]) - float(axis[0]) * r, float(centre[1]) - float(axis[1]) * r, float(centre[2]) - float(axis[2]) * r)
-            p2 = (float(centre[0]) + float(axis[0]) * r, float(centre[1]) + float(axis[1]) * r, float(centre[2]) + float(axis[2]) * r)
-            me = bpy.data.meshes.new(name + "_axis")
-            me.from_pydata([p1, p2], [(0, 1)], [])
-            me.update()
-            o = bpy.data.objects.new(name + "_axis", me)
-            o.show_in_front = True
-            o["forge_joint_id"] = int(j.get("id"))
-            col.objects.link(o)
-            if parent is not None:
-                o.parent = parent
-                o.matrix_parent_inverse.identity()
-            _JOINT["names"].append(o.name)
-
-        # ball/socket preview: show ball radius at centre and socket centre if available
-        if kind == "spherical":
-            # ball marker
-            ball = bpy.data.objects.new(name + "_ball", None)
-            ball.empty_display_type = 'SPHERE'
-            ball.empty_display_size = max(8.0, float(j.get("radius_b_mm") or j.get("radius_a_mm") or 2.0) * 2.0)
-            ball.show_in_front = True
-            ball.location = (float(centre[0]), float(centre[1]), float(centre[2]))
-            ball["forge_joint_id"] = int(j.get("id"))
-            col.objects.link(ball)
-            if parent is not None:
-                ball.parent = parent
-                ball.matrix_parent_inverse.identity()
-                ball.location = (float(centre[0]), float(centre[1]), float(centre[2]))
-            try: ball.color = (0.2, 0.6, 1.0, 1.0)
-            except Exception: pass
-            _JOINT["names"].append(ball.name)
-
-            # socket centre marker (if between objects / evidence has socket_centre)
-            ev = j.get("evidence") or {}
-            sc = ev.get("socket_centre")
-            obj_b = j.get("object_b_id")
-            if sc and isinstance(sc, (list, tuple)) and len(sc) == 3:
-                parent_b = None
-                for nm in _LIVE.get("object_names") or []:
-                    ob = bpy.data.objects.get(nm)
-                    if ob and ob.get("forge_object_id") == obj_b:
-                        parent_b = ob
-                        try:
-                            ob.hide_set(False); ob.hide_viewport = False
-                        except Exception:
-                            pass
-                        break
-                sock = bpy.data.objects.new(name + "_socket", None)
-                sock.empty_display_type = 'CUBE'
-                sock.empty_display_size = max(8.0, float(j.get("radius_a_mm") or 2.0) * 2.0)
-                sock.show_in_front = True
-                sock.location = (float(sc[0]), float(sc[1]), float(sc[2]))
-                sock["forge_joint_id"] = int(j.get("id"))
-                col.objects.link(sock)
-                if parent_b is not None:
-                    sock.parent = parent_b
-                    sock.matrix_parent_inverse.identity()
-                    sock.location = (float(sc[0]), float(sc[1]), float(sc[2]))
-                try: sock.color = (1.0, 0.4, 0.1, 1.0)
-                except Exception: pass
-                _JOINT["names"].append(sock.name)
-
-    _JOINT["product_id"] = product_id
-    return made, len(joints)
 
 def _apply_live_preview(context, payload):
     import math
@@ -719,145 +544,6 @@ class FORGE_OT_clear_preview(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class FORGE_OT_show_joints(bpy.types.Operator):
-    bl_idname = "forge.show_joints"
-    bl_label = "Show joints"
-    bl_description = "Fetch detected joints from Forge and show them as markers in Blender"
-
-    def execute(self, context):
-        pid = _LIVE.get("product_id") or context.scene.get("forge_product_id")
-        if not pid:
-            self.report({"ERROR"}, "No product loaded. Open a product in Forge Assisted first.")
-            return {"CANCELLED"}
-        try:
-            made, total = _show_joints(context, int(pid))
-        except Exception as exc:
-            self.report({"ERROR"}, "Could not load joints: %s" % exc)
-            return {"CANCELLED"}
-        self.report({"INFO"}, "Showing %s joint(s)" % made)
-        return {"FINISHED"}
-
-
-class FORGE_OT_detect_joints(bpy.types.Operator):
-    bl_idname = "forge.detect_joints"
-    bl_label = "Find more joints"
-    bl_description = "Ask Forge to detect joints for this product and show them"
-
-    def execute(self, context):
-        pid = _LIVE.get("product_id") or context.scene.get("forge_product_id")
-        if not pid:
-            self.report({"ERROR"}, "No product loaded.")
-            return {"CANCELLED"}
-        try:
-            _forge_post_json(context, "/api/products/%d/joints/detect" % int(pid), {"object_ids": None})
-            made, total = _show_joints(context, int(pid))
-        except Exception as exc:
-            self.report({"ERROR"}, "Joint detection failed: %s" % exc)
-            return {"CANCELLED"}
-        self.report({"INFO"}, "Detected/shown %s joint(s)" % made)
-        return {"FINISHED"}
-
-
-class FORGE_OT_preview_connections(bpy.types.Operator):
-    bl_idname = "forge.preview_connections"
-    bl_label = "Preview ball/socket connections"
-    bl_description = "Move connected parts so ball and socket joints are shown connected"
-
-    def execute(self, context):
-        pid = _LIVE.get("product_id") or context.scene.get("forge_product_id")
-        if not pid:
-            self.report({"ERROR"}, "No product loaded.")
-            return {"CANCELLED"}
-        try:
-            data = _forge_get_json(context, "/api/products/%d/joints" % int(pid))
-        except Exception as exc:
-            self.report({"ERROR"}, "Could not load joints: %s" % exc)
-            return {"CANCELLED"}
-        joints = data.get("joints") or []
-        moved = 0
-        for j in joints:
-            if (j.get("effective_kind") or j.get("kind")) != "spherical":
-                continue
-            if j.get("status") == "rejected":
-                continue
-            obj_a_id = j.get("object_id")
-            obj_b_id = j.get("object_b_id")
-            centre = j.get("centre")
-            ev = j.get("evidence") or {}
-            socket_centre = ev.get("socket_centre")
-            if not centre or not socket_centre:
-                continue
-            # find preview objects
-            obj_a = obj_b = None
-            for name in _LIVE.get("object_names") or []:
-                o = bpy.data.objects.get(name)
-                if not o:
-                    continue
-                oid = o.get("forge_object_id")
-                if oid == obj_a_id and obj_a is None:
-                    obj_a = o
-                if oid == obj_b_id and obj_b is None:
-                    obj_b = o
-            if obj_a is None or obj_b is None:
-                continue
-            # unhide both for preview
-            try:
-                obj_b.hide_set(False); obj_b.hide_viewport = False
-                obj_a.hide_set(False); obj_a.hide_viewport = False
-            except Exception:
-                pass
-            ball_local = Vector((float(centre[0]), float(centre[1]), float(centre[2])))
-            sock_local = Vector((float(socket_centre[0]), float(socket_centre[1]), float(socket_centre[2])))
-            ball_world = obj_a.matrix_world @ ball_local
-            sock_world = obj_b.matrix_world @ sock_local
-            delta = ball_world - sock_world
-            obj_b.matrix_world.translation = obj_b.matrix_world.translation + delta
-            moved += 1
-        if not moved:
-            self.report({"WARNING"}, "No ball/socket joints to preview (need a spherical joint with socket centre).")
-            return {"CANCELLED"}
-        # frame view
-        try:
-            for area in context.screen.areas:
-                if area.type == 'VIEW_3D':
-                    for region in area.regions:
-                        if region.type == 'WINDOW':
-                            with context.temp_override(area=area, region=region):
-                                bpy.ops.view3d.view_all(use_all_regions=False)
-                            break
-        except Exception:
-            pass
-        self.report({"INFO"}, "Previewed %s ball/socket connection(s)" % moved)
-        return {"FINISHED"}
-
-
-class FORGE_OT_confirm_joints(bpy.types.Operator):
-    bl_idname = "forge.confirm_joints"
-    bl_label = "Confirm selected joints (Done)"
-    bl_description = "Confirm the selected joint markers as real joints and reject unselected candidates"
-
-    def execute(self, context):
-        pid = _LIVE.get("product_id") or context.scene.get("forge_product_id")
-        if not pid:
-            self.report({"ERROR"}, "No product loaded.")
-            return {"CANCELLED"}
-        selected = []
-        for o in context.selected_objects:
-            if "forge_joint_id" in o.keys():
-                try:
-                    selected.append(int(o["forge_joint_id"]))
-                except Exception:
-                    pass
-        try:
-            _forge_post_json(context, "/api/products/%d/joints/confirm-selection" % int(pid), {"confirmed_ids": selected, "reject_unselected": True})
-            _show_joints(context, int(pid))
-        except Exception as exc:
-            self.report({"ERROR"}, "Could not confirm joints: %s" % exc)
-            return {"CANCELLED"}
-        self.report({"INFO"}, "Confirmed %s joint(s)" % len(selected))
-        return {"FINISHED"}
-
-
 class FORGE_OT_confirm_selection(bpy.types.Operator):
     bl_idname = "forge.confirm_selection"
     bl_label = "Confirm selection"
@@ -945,13 +631,6 @@ class FORGE_PT_panel(bpy.types.Panel):
         b.separator()
         b.label(text="Select objects for ONE unit, then:")
         b.operator("forge.confirm_selection", icon="CHECKMARK")
-        b.separator()
-        b.label(text="Joints:")
-        row = b.row(align=True)
-        row.operator("forge.show_joints", icon="CONSTRAINT")
-        row.operator("forge.detect_joints", text="Find more joints", icon="VIEWZOOM")
-        b.operator("forge.preview_connections", icon="CONSTRAINT_BONE")
-        b.operator("forge.confirm_joints", icon="CHECKMARK")
         b.label(text=("Connected to " + forge_url(context)), icon="LINKED")
 
         if sc.get("forge_product_id") is None:
@@ -960,16 +639,6 @@ class FORGE_PT_panel(bpy.types.Panel):
             lay.label(text="(Render-scene tools appear when you open one)")
             return
         lay.label(text="Product %s" % sc["forge_product_id"])
-        b = lay.box()
-        b.label(text="Pose")
-        b.operator("forge.select_rig", icon="ARMATURE_DATA")
-        b.operator("forge.rest_pose", icon="LOOP_BACK")
-        ao = context.object
-        if ao is not None and ao.type == "ARMATURE" and ao.get("forge_rig") and ao.mode == "POSE":
-            for pb in ao.pose.bones:
-                col = b.column(align=True)
-                col.label(text=pb.name)
-                col.prop(pb, "rotation_euler", text="")
         b = lay.box()
         b.label(text="Camera")
         for k, v in CAMERAS.items():
@@ -982,16 +651,14 @@ class FORGE_PT_panel(bpy.types.Panel):
         b.operator("forge.remove_lights", icon="X")
         b = lay.box()
         b.label(text="Forge")
-        b.prop(sc, "forge_pose_name", text="Pose name")
         b.operator("forge.sync", icon="EXPORT")
 
 
-CLASSES = (ForgePrefs, FORGE_OT_select_rig, FORGE_OT_rest_pose, FORGE_OT_camera, FORGE_OT_camera_from_view, FORGE_OT_lights, FORGE_OT_remove_lights,
-           FORGE_OT_sync, FORGE_OT_live_preview, FORGE_OT_live_preview_once, FORGE_OT_clear_preview, FORGE_OT_show_joints, FORGE_OT_detect_joints, FORGE_OT_preview_connections, FORGE_OT_confirm_joints, FORGE_OT_confirm_selection, FORGE_PT_panel)
+CLASSES = (ForgePrefs, FORGE_OT_camera, FORGE_OT_camera_from_view, FORGE_OT_lights, FORGE_OT_remove_lights,
+           FORGE_OT_sync, FORGE_OT_live_preview, FORGE_OT_live_preview_once, FORGE_OT_clear_preview, FORGE_OT_confirm_selection, FORGE_PT_panel)
 
 
 def register():
-    bpy.types.Scene.forge_pose_name = StringProperty(name="Pose name", default="")
     for c in CLASSES:
         bpy.utils.register_class(c)
 
@@ -999,7 +666,6 @@ def register():
 def unregister():
     for c in reversed(CLASSES):
         bpy.utils.unregister_class(c)
-    del bpy.types.Scene.forge_pose_name
 
 
 if __name__ == "__main__":

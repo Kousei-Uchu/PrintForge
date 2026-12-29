@@ -128,8 +128,8 @@ def build(s: Session, cfg: AppConfig, registry: FormatRegistry, product_id: int,
     shutil.rmtree(work, ignore_errors=True)
     manifest = {"product_id": product_id, "variant_id": variant_id, "built_at": datetime.now(timezone.utc).isoformat(), "blender": result.get("blender"),
                 "executable": exe, "inputs_signature": signature, "source": spec["source"], "counts": result["counts"], "materials": result["materials"],
-                "joints": result["joints"], "objects": [{"object_id": o["object_id"], "name": o["name"], "quantity": o["quantity"], "size_mm": o["size_mm"],
-                                                         "parts": len(o["parts"]), "joints": len(o["joints"])} for o in spec["objects"]],
+                "objects": [{"object_id": o["object_id"], "name": o["name"], "quantity": o["quantity"], "size_mm": o["size_mm"],
+                                                         "parts": len(o["parts"])} for o in spec["objects"]],
                 "slots": [{"name": x["name"], "source": x["source"], "filament": x["filament"]} for x in spec["slots"]],
                 "paint": [{"number": x["number"], "source": x["source"], "filament": x["filament"]} for x in spec.get("paint", [])],
                 "project_filaments": spec.get("project_filaments", []),
@@ -198,9 +198,9 @@ class SceneBuilder:
     def start(self, product_id: int, variant_id: int | None, replace: bool) -> bool:
         return self._launch("build", product_id, lambda s, say: build(s, self._cfg, self._reg, product_id, variant_id=variant_id, replace=replace, progress=say))
 
-    def start_readback(self, product_id: int, pose_name: str | None) -> bool:
+    def start_readback(self, product_id: int) -> bool:
         from app.services.render import scene_io
-        return self._launch("read_back", product_id, lambda s, say: scene_io.read_back(s, self._cfg, product_id, pose_name=pose_name, progress=say))
+        return self._launch("read_back", product_id, lambda s, say: scene_io.read_back(s, self._cfg, product_id, progress=say))
 
     def start_render(self, product_id: int, params: dict[str, Any]) -> bool:
         from app.services.render import renders

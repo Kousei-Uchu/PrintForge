@@ -9,7 +9,7 @@ class SoftViewer {
     this.az = 0.65; this.el = 0.5; this.zoom = 1; this.center = [0, 0, 0]; this.radius = 100;
     this.objects = new Map(); this.instances = []; this.plate = null;
     this.selected = new Set(); this.colours = new Map(); this.hover = null; this.world = []; this.proj = null;
-    this.joints = []; this.focusJoint = null; this.pose = new Map(); this.jointParent = new Map(); this.assembly = new Map();
+    this.pose = new Map(); this.assembly = new Map();
     this._bind();
   }
 
@@ -33,18 +33,6 @@ class SoftViewer {
     this.radius = Math.max(1, Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2);
     this.zoom = 1; this.draw();
   }
-
-  /* Movement preview (slice 3b): `matrices` is {partId: [12 numbers]} for ONE object, a row-major 3x4 in the object's own space (rest pose to posed);
-     `jointParents` is {jointId: partId} so each joint marker can follow the part it is attached to. Parts are only moved when the viewer holds
-     per-part triangle ranges for the object (not when a model was too big to keep them); the camera does not move. */
-  setPose(objectId, matrices, jointParents) {
-    if (matrices) this.pose.set(objectId, new Map(Object.entries(matrices).map(([k, v]) => [Number(k), v])));
-    else this.pose.delete(objectId);
-    this.jointParent = new Map(Object.entries(jointParents || {}).map(([k, v]) => [Number(k), v]));
-    this._buildWorld(false); this.draw();
-  }
-  clearPose() { this.pose.clear(); this.jointParent = new Map(); this._buildWorld(false); this.draw(); }
-  canPose(objectId) { const o = this.objects.get(objectId); return !!(o && this._ranges(o)); }
 
   // per-part triangle ranges [{pid, start, count}] if they cover every drawn triangle, else null
   _ranges(o) {
@@ -104,10 +92,6 @@ class SoftViewer {
 
   setSelection(ids) { this.selected = new Set(ids); this.draw(); }
   setColours(map) { this.colours = new Map(map); this.draw(); }
-  /* Joint markers: `joints` are the API's joint dicts (centre, axis, overlay points in OBJECT space, mm). They are drawn on top of the model
-     (no depth test), at the first instance of their object on the current plate. `focus` is the joint id to emphasise. */
-  setJoints(joints, focus) { this.joints = joints || []; this.focusJoint = focus ?? null; this.draw(); }
-
   _bind() {
     let down = null, moved = false;
     this.c.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, az: this.az, el: this.el }; moved = false; this.c.setPointerCapture(e.pointerId); });
@@ -177,32 +161,6 @@ class SoftViewer {
       ctx.fillStyle = `rgb(${Math.round(base[0] * sh)},${Math.round(base[1] * sh)},${Math.round(base[2] * sh)})`;
       ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 0.6;
       ctx.beginPath(); ctx.moveTo(t.a[0], t.a[1]); ctx.lineTo(t.b[0], t.b[1]); ctx.lineTo(t.c[0], t.c[1]); ctx.closePath(); ctx.fill(); ctx.stroke();
-    }
-    this._drawJoints(px, scale);
-  }
-
-  _drawJoints(px, scale) {
-    if (!this.joints.length) return;
-    const ctx = this.ctx, dpr = window.devicePixelRatio || 1;
-    const colourOf = (j) => (j.status === "confirmed" ? "#2fb36b" : j.status === "rejected" ? "#8a8a92" : "#f0a020");
-    // the focused joint is drawn last so it sits on top
-    const order = [...this.joints].sort((a, b) => (a.id === this.focusJoint) - (b.id === this.focusJoint));
-    for (const j of order) {
-      const inst = this.instances.find((i) => i.object_id === j.object_id && (this.plate === null || i.plate === this.plate));
-      if (!inst || !j.centre) continue;
-      const pp = this.jointParent.get(j.id), m = pp !== undefined && this.pose.has(j.object_id) ? this._partMatrix(inst, pp) : this._instMatrix(inst), tf = (p) => px(m[0] * p[0] + m[1] * p[1] + m[2] * p[2] + m[3], m[4] * p[0] + m[5] * p[1] + m[6] * p[2] + m[7], m[8] * p[0] + m[9] * p[1] + m[10] * p[2] + m[11]);
-      const focus = j.id === this.focusJoint, col = colourOf(j);
-      ctx.globalAlpha = j.status === "rejected" && !focus ? 0.35 : 1;
-      ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = (focus ? 3 : 1.5) * dpr;
-      for (const p of j.overlay || []) { const q = tf(p); ctx.beginPath(); ctx.arc(q[0], q[1], (focus ? 2.2 : 1.4) * dpr, 0, 7); ctx.fill(); }
-      if (j.axis && j.effective_kind === "revolute") {
-        const half = Math.max(4, (j.radius_a_mm || 2) * 2.5), a = tf(j.centre.map((c, i) => c - j.axis[i] * half)), b = tf(j.centre.map((c, i) => c + j.axis[i] * half));
-        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-      }
-      const c = tf(j.centre), r = Math.max(5 * dpr, (j.radius_a_mm || 2) * scale);
-      ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, 7); ctx.stroke();
-      if (focus) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 1 * dpr; ctx.beginPath(); ctx.arc(c[0], c[1], r + 3 * dpr, 0, 7); ctx.stroke(); }
-      ctx.globalAlpha = 1;
     }
   }
 

@@ -1,8 +1,7 @@
 """What Blender is asked to build for a product (D62): the spec JSON and the mesh arrays, made from the saved Product Model.
 
 One instance of the product: every object chosen for the model once (its quantity is noted, not repeated), laid out in a row along X so
-they do not overlap; the owner places them in Blender. Parts keep the file's own coordinates. Confirmed joints become pivots and the parts
-hang from each other along the joint tree; unconfirmed candidates are ignored. Colour slots become materials: the variant's filament if a
+they do not overlap; the owner places them in Blender. Parts keep the file's own coordinates. Colour slots become materials: the variant's filament if a
 variant is given, else the slot's placeholder filament, else grey. Painted colours inside a file are NOT built yet (listed as a warning)."""
 from __future__ import annotations
 
@@ -19,10 +18,10 @@ from app.core.config import AppConfig
 from app.core.exceptions import InvalidOperationError
 from app.models.asset import Asset
 from app.models.product import Product, Variant
-from app.models.product_model import ColourSlot, ProductJoint, ProductModel, VariantColourMap, VariantPaintMap
+from app.models.product_model import ColourSlot, ProductModel, VariantColourMap, VariantPaintMap
 from app.models.production import Filament
 from app.services.asset_indexer.formats import FormatRegistry
-from app.services.assisted import geometry, joint_service, plate
+from app.services.assisted import geometry, plate
 from app.services.filaments.material import generate_material, recipe_for_filament
 from app.services.vision.images import open_asset
 
@@ -56,9 +55,6 @@ def inputs_signature(s: Session, product_id: int, variant_id: int | None) -> str
     """A hash of everything the scene is built from that lives in the database (not the mesh file itself): used to say 'the scene is older than your model'."""
     m = _model(s, product_id)
     parts: dict[str, Any] = {"asset": m.asset_sha256, "objects": m.objects_json, "variant": variant_id, "v": SPEC_VERSION}
-    parts["joints"] = [[j.id, j.object_id, j.owner_kind or j.kind, j.part_a, j.part_b, j.centre_json, j.axis_json, j.limit_min_deg, j.limit_max_deg]
-                       for j in s.scalars(select(ProductJoint).where(ProductJoint.product_model_id == m.id, ProductJoint.status == "confirmed")
-                                          .order_by(ProductJoint.id))]
     slots = list(s.scalars(select(ColourSlot).where(ColourSlot.product_model_id == m.id).order_by(ColourSlot.sort_order, ColourSlot.id)))
     maps = {r.colour_slot_id: r.filament_id for r in s.scalars(select(VariantColourMap).where(VariantColourMap.variant_id == variant_id))} if variant_id else {}
     fids = {fid for fid in [*(sl.placeholder_filament_id for sl in slots), *maps.values()] if fid}
@@ -68,8 +64,6 @@ def inputs_signature(s: Session, product_id: int, variant_id: int | None) -> str
     pmap = {x.paint_filament: x.filament_id for x in s.scalars(select(VariantPaintMap).where(VariantPaintMap.variant_id == variant_id))} if variant_id else {}
     pfil = {f.id: [f.colour_hex, f.finish, f.roughness, f.reflectivity, f.transmission_distance_mm, f.name] for f in s.scalars(select(Filament).where(Filament.id.in_({v for v in pmap.values() if v})))} if any(pmap.values()) else {}
     parts["paint"] = sorted([n, fid, pfil.get(fid)] for n, fid in pmap.items())
-    from app.services.assisted import connect_service
-    parts["connections"] = [[c["id"], c["body"], c["moved"], c["M"], c["joint"]] for c in connect_service.scene_links(s, product_id)]
     return hashlib.sha256(json.dumps(parts, sort_keys=True, default=str).encode()).hexdigest()
 
 
@@ -166,43 +160,6 @@ def _layer_axes(oid: int, row: dict[str, Any], tris: np.ndarray, recs: list[dict
                 defs[i]["layer_zero"] = round(zero, 5)
 
 
-def _connections(s: Session, product_id: int, out_objects: list[dict[str, Any]], warnings: list[str]) -> list[dict[str, Any]]:
-    """Place the pieces of every saved ball-and-socket connection as assembled (D74): the appendage objects get a full placement relative to the body,
-    and a pivot empty is made at the ball centre. Only for the scene; the plate that is sliced keeps each object's own place and orientation."""
-    from app.services.assisted import connect_service
-    by_id = {o["object_id"]: o for o in out_objects}
-    out: list[dict[str, Any]] = []
-    for L in connect_service.scene_links(s, product_id):
-        try:
-            body = int(L["body"])
-            moved = [int(i) for i in L["moved"]]
-        except ValueError:
-            continue
-        missing = [i for i in [body, *moved] if i not in by_id]
-        if missing:
-            warnings.append(f"connection '{L['name']}' names object(s) {missing} that are not in the product model; it was left out of the scene")
-            continue
-        P_body, M = np.array(L["poses"][str(body)], float), np.array(L["M"], float)
-        inv = np.linalg.inv(P_body)
-        T_off = np.eye(4)
-        T_off[:3, 3] = by_id[body]["offset"]
-        for oid in moved:
-            by_id[oid]["matrix"] = (T_off @ inv @ M @ np.array(L["poses"][str(oid)], float)).reshape(-1).round(7).tolist()
-            by_id[oid]["connected_to"] = body
-        j = L.get("joint") or {}
-        pivot = axis = None
-        if j.get("pivot") is not None:
-            sc = np.cbrt(abs(np.linalg.det(P_body[:3, :3]))) or 1.0
-            R_b, t_b = P_body[:3, :3] / sc, P_body[:3, 3]                    # the body frame the pivot is given in: its own axes, real mm
-            plate_pivot = R_b @ np.asarray(j["pivot"], float) + t_b
-            pivot = (T_off @ inv @ np.append(plate_pivot, 1.0))[:3].round(5).tolist()
-            if j.get("axis") is not None:
-                ax = inv[:3, :3] @ (R_b @ np.asarray(j["axis"], float))
-                axis = (ax / (np.linalg.norm(ax) or 1.0)).round(6).tolist()
-        out.append({"id": L["id"], "name": L["name"], "body_object": body, "moved_objects": moved, "pivot": pivot, "axis": axis})
-    return out
-
-
 def build_spec(s: Session, cfg: AppConfig, registry: FormatRegistry, product_id: int, variant_id: int | None = None
                ) -> tuple[dict[str, Any], dict[str, np.ndarray]]:
     m = _model(s, product_id)
@@ -239,7 +196,6 @@ def build_spec(s: Session, cfg: AppConfig, registry: FormatRegistry, product_id:
         if stream is not None:
             stream.close()
 
-    _model_row, confirmed = joint_service._confirmed_by_object(s, product_id)
     slot_defs, slot_of_object = slot_definitions(s, m, variant_id)
 
     project = (info.get("project") or {}).get("filaments") or []
@@ -346,28 +302,16 @@ def build_spec(s: Session, cfg: AppConfig, registry: FormatRegistry, product_id:
         if total_tris > MAX_TRIANGLES:
             raise InvalidOperationError(f"the product's objects have more than {MAX_TRIANGLES:,} triangles; too large to build as one scene")
         _layer_axes(oid, row, tris, recs, part_defs, first.get(oid), warnings)
-        used = {p["part_id"] for p in part_defs}
-        joints: list[dict[str, Any]] = []
-        rows = confirmed.get(oid)
-        if rows:
-            st, _names = joint_service._structure(rows, None)
-            for g in st["groups"]:
-                for t in g["tree"]:
-                    if t["parent"] in used and t["child"] in used:
-                        joints.append({"joint_id": t["joint_id"], "parent": t["parent"], "child": t["child"], "kind": t["kind"], "state": t["state"],
-                                       "axis": t.get("axis"), "centre": t["centre"], "limit": t.get("limit")})
-            warnings.extend(f"object {oid}: {w}" for w in st["warnings"])
         # lay the objects out in a row: this object starts one gap after the previous one's right edge
         mins, maxs = tris.reshape(-1, 3).min(axis=0), tris.reshape(-1, 3).max(axis=0)
         offset = [float(next_x - mins[0]), 0.0, 0.0]
         next_x = float(maxs[0] + offset[0] + OBJECT_GAP_MM)
         out_objects.append({"object_id": oid, "name": name or f"object {oid}", "quantity": int(row.get("quantity", 1)), "offset": offset,
-                            "parts": part_defs, "joints": joints, "size_mm": [round(float(x), 2) for x in (maxs - mins)]})
+                            "parts": part_defs, "size_mm": [round(float(x), 2) for x in (maxs - mins)]})
     if not out_objects:
         raise InvalidOperationError("nothing in the product model could be built into a scene")
     if len(out_objects) > 1 or any(o["quantity"] > 1 for o in out_objects):
         warnings.append("one of each object is built, laid out in a row; a product that needs several of an object shows it once")
-    connections = _connections(s, product_id, out_objects, warnings)
     if split_triangles:
         warnings.append(f"{split_triangles} painted triangle(s) had split colour regions; they were subdivided to follow the paint boundaries")
     paint_defs = paint_definitions(s, variant_id, sorted(used_paint), project)
@@ -378,5 +322,5 @@ def build_spec(s: Session, cfg: AppConfig, registry: FormatRegistry, product_id:
     grey["forge_source"] = "object not in any colour slot: grey"
     spec = {"version": SPEC_VERSION, "product": {"id": product_id, "name": (product.title if product else None) or f"product {product_id}"},
             "variant_id": variant_id, "source": {"asset_id": a.id, "filename": a.filename, "sha256": a.sha256}, "objects": out_objects,
-            "slots": slot_defs, "connections": connections, "paint": list(paint_defs.values()), "project_filaments": project, "default_material": grey, "warnings": warnings}
+            "slots": slot_defs, "paint": list(paint_defs.values()), "project_filaments": project, "default_material": grey, "warnings": warnings}
     return spec, arrays

@@ -1,7 +1,6 @@
 """Shared by Forge's Blender scripts (build_scene.py, read_scene.py, render_scene.py). Runs INSIDE Blender; found through the scripts folder that
 Forge passes as the last argument after `--`, so it does not depend on Blender setting __file__ (D62, D63). Verified in Blender 5.0.1 only."""
 import json
-import math
 import sys
 
 import bpy
@@ -68,61 +67,3 @@ def fill_material(mat, recipe):
 
 def make_material(name, recipe):
     return fill_material(bpy.data.materials.new(name), recipe)
-
-
-def joint_empties():
-    return [o for o in bpy.data.objects if o.type == "EMPTY" and "forge_joint_id" in o.keys()]
-
-
-def rig_bone(e):
-    """The pose bone of the control skeleton that drives this joint empty (D88), or None when the scene has none."""
-    an, bn = e.get("forge_rig_armature"), e.get("forge_rig_bone")
-    ao = bpy.data.objects.get(an) if an else None
-    return ao.pose.bones.get(bn) if (ao is not None and ao.pose is not None and bn) else None
-
-
-def _turn(e):
-    """The thing whose rotation is the joint's value: its bone when there is a skeleton, else the empty itself."""
-    b = rig_bone(e)
-    if b is not None:
-        b.rotation_mode = "XYZ"
-        return b
-    e.rotation_mode = "XYZ"
-    return e
-
-
-def apply_pose(values):
-    """Put every Forge joint at rest, then set the given values: {joint id: degrees} for a hinge, {joint id: [x, y, z]} for a ball joint (X, then Y,
-    then Z in the object's own axes, the same order Forge's movement preview uses). Returns the joint ids that were not found in the scene."""
-    by_id = {str(e["forge_joint_id"]): e for e in joint_empties()}
-    for e in by_id.values():
-        _turn(e).rotation_euler = (0.0, 0.0, 0.0)
-    missing = []
-    for jid, v in (values or {}).items():
-        e = by_id.get(str(jid))
-        if e is None:
-            missing.append(jid)
-            continue
-        if e["forge_joint_kind"] == "revolute":
-            _turn(e).rotation_euler = (0.0, 0.0, math.radians(float(v)))
-        else:
-            x, y, z = [math.radians(float(a)) for a in v]
-            _turn(e).rotation_euler = (x, y, z)
-    bpy.context.view_layer.update()
-    return missing
-
-
-def read_pose():
-    """The joints' current values in the units apply_pose takes."""
-    out = []
-    for e in joint_empties():
-        kind = e["forge_joint_kind"]
-        r = _turn(e).rotation_euler
-        if kind == "revolute":
-            if abs(r.x) > 1e-4 or abs(r.y) > 1e-4:
-                warn("joint %s was turned off its axis in Blender; only the turn about the axis is kept" % e["forge_joint_id"])
-            value = math.degrees(r.z)
-        else:
-            value = [math.degrees(r.x), math.degrees(r.y), math.degrees(r.z)]
-        out.append({"joint_id": int(e["forge_joint_id"]), "kind": kind, "value": value})
-    return out

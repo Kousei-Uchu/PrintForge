@@ -65,7 +65,7 @@ def test_real_file_goes_scan_match_model(tmp_path):
         with c.app.state.session_factory() as s:
             s.add(Product(shopify_gid="gid://x/1", title="Dog", handle="dog", remote_state="present"))
             s.commit()
-        assert c.post("/api/autopilot/run", json={"steps": ["scan", "analyse", "match", "models", "joints"]}).status_code == 202
+        assert c.post("/api/autopilot/run", json={"steps": ["scan", "analyse", "match", "models"]}).status_code == 202
         j = _wait(c)
         assert j["status"] == "completed", j
         rep = c.app.state.session_factory

@@ -297,11 +297,10 @@ class ExportConfig(_Section):
 
 class AutopilotConfig(_Section):
     """The one-click pipeline (0.47.0, app/services/autopilot.py). Every decision it makes for you is reversible and listed in its report."""
-    steps: list[str] = Field(default_factory=lambda: ["presets", "scan", "analyse", "shopify", "match", "models", "joints", "slice", "render"])
+    steps: list[str] = Field(default_factory=lambda: ["presets", "scan", "analyse", "shopify", "match", "models", "slice", "render"])
     auto_confirm_score: float = 90          # confirm a file<->product match by itself at or above this score ...
     auto_confirm_margin: float = 10         # ... and only when it beats the runner-up by this many points
     max_objects_auto: int = 12              # a file with more objects than this is left for you to pick from
-    joint_confirm_confidence: float = 0.8   # confirm joint candidates at or above this confidence (0 to 1)
     max_products: int = 0                   # 0 = every product
     toast: bool = True                      # a Windows notification when the run ends (unverified on a real PC)
     webhook_url: str | None = None          # phone/chat notification, e.g. https://ntfy.sh/your-secret-topic

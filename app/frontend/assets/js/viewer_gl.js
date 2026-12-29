@@ -57,8 +57,8 @@ class GLViewer {
     this.az = 0.65; this.el = 0.5; this.zoom = 1; this.center = [0, 0, 0]; this.radius = 100; this.bounds = { lo: [0, 0, 0], hi: [1, 1, 1] };
     this.scene = null; this.instances = []; this.plate = null; this.meshes = new Map(); this.repOf = new Map(); this.defFil = new Map();
     this.selected = new Set(); this.colours = new Map(); this.palette = []; this.hover = null; this.world = [];
-    this.joints = []; this.focusJoint = null; this.pose = new Map(); this.jointParent = new Map(); this.assembly = new Map(); this.status = ""; this._token = 0;
-    this._partMatrix = SoftViewer.prototype._partMatrix; this._instMatrix = SoftViewer.prototype._instMatrix; this._drawJoints = SoftViewer.prototype._drawJoints; this._gridStep = SoftViewer.prototype._gridStep;
+    this.pose = new Map(); this.assembly = new Map(); this.status = ""; this._token = 0;
+    this._partMatrix = SoftViewer.prototype._partMatrix; this._instMatrix = SoftViewer.prototype._instMatrix;  this._gridStep = SoftViewer.prototype._gridStep;
     this._initGL(); this._bind();
   }
 
@@ -146,18 +146,11 @@ class GLViewer {
   }
 
   // ---- state from the page ---------------------------------------------------------------------------------------------------------
-  setPose(objectId, matrices, jointParents) {
-    if (matrices) this.pose.set(objectId, new Map(Object.entries(matrices).map(([k, v]) => [Number(k), v]))); else this.pose.delete(objectId);
-    this.jointParent = new Map(Object.entries(jointParents || {}).map(([k, v]) => [Number(k), v])); this.draw();
-  }
-  clearPose() { this.pose.clear(); this.jointParent = new Map(); this.draw(); }
   setAssembly(objectId, matrix) { if (matrix) this.assembly.set(objectId, matrix); else this.assembly.delete(objectId); this.draw(); }   // see SoftViewer._instMatrix
   clearAssembly() { this.assembly.clear(); this.draw(); }
-  canPose(objectId) { const m = this.meshes.get(this.repOf.get(objectId)); return !!(m && m.parts.length); }
   setSelection(ids) { this.selected = new Set(ids); this.draw(); }
   setColours(map) { this.colours = new Map(map); this.draw(); }             // object id -> hex, for that object's unpainted surface
   setPalette(map) { this.palette = []; for (const [n, hex] of Object.entries(map || {})) this.palette[Number(n)] = glHex(hex); this.draw(); }   // file filament number -> hex
-  setJoints(joints, focus) { this.joints = joints || []; this.focusJoint = focus ?? null; this.draw(); }
 
   // ---- drawing ---------------------------------------------------------------------------------------------------------------------
   _size() {
@@ -226,13 +219,8 @@ class GLViewer {
       gl.uniform3f(u.uFlat, 0.55, 0.55, 0.6); gl.bindVertexArray(this.bed.grid.vao); gl.drawArrays(gl.LINES, 0, this.bed.grid.n);
     }
     gl.uniform1i(u.uMode, 0); this._drawInstances(false);
-    // 2D overlay: joints and the status line
+    // 2D overlay: the status line
     const ctx = this.ctx; ctx.clearRect(0, 0, w, h);
-    const px = (X, Y, Z) => {
-      const x = X - this.center[0], y = Y - this.center[1], z = Z - this.center[2], x1 = cam.ca * x - cam.sa * y, y1 = cam.sa * x + cam.ca * y;
-      return [w / 2 + x1 * cam.scale, h / 2 - (cam.ce * z + cam.se * y1) * cam.scale, cam.ce * y1 - cam.se * z];
-    };
-    this._drawJoints(px, cam.scale);
     if (this.status) { ctx.fillStyle = "rgba(90,90,100,.95)"; ctx.font = `${13 * dpr}px sans-serif`; ctx.textAlign = "center"; ctx.fillText(this.status, w / 2, h / 2); ctx.textAlign = "start"; }
     else if (this.meshes.size && this.meshes.size && [...this.meshes.values()].some((m) => m.thinned)) { ctx.fillStyle = "rgba(90,90,100,.9)"; ctx.font = `${11 * dpr}px sans-serif`; ctx.fillText("a very large mesh is thinned in this picture", 8 * dpr, h - 8 * dpr); }
   }

@@ -1,6 +1,6 @@
 "use strict";
-/* Assisted mode, render scene part 1 (0.31.0, D62): Blender builds the product's scene from the saved model. Parts, a pivot for every confirmed
-   joint (with its range limit), one material per colour slot. Posing and the camera are done in Blender for now; renders come in 0.32.0.
+/* Assisted mode, render scene part 1 (0.31.0, D62): Blender builds the product's scene from the saved model. Parts and
+   one material per colour slot. The camera is set in Blender; renders come in 0.32.0.
    Depends on assisted.js (the `asst` state). */
 
 const asc = { data: null, variant: "", replace: false, timer: null, msg: "" };
@@ -28,8 +28,8 @@ function ascDraw() {
     body = `<div class="toolbar">${sc.out_of_date ? '<span class="tag warn">Older than your model: rebuild to include your latest changes</span>' : '<span class="tag ok">Up to date</span>'}
         ${sc.file_present ? "" : '<span class="tag bad">the scene file is missing from the data folder</span>'}
         <span class="muted">Built ${esc(fmtDate(sc.built_at))} with Blender ${esc(sc.blender || "?")}, ${esc(humanSize(sc.size_bytes))}</span></div>
-      <table><thead><tr><th>Object</th><th>Size</th><th>Parts</th><th>Joints</th></tr></thead><tbody>${sc.objects.map((o) =>
-        `<tr><td>${esc(o.name)}${o.quantity > 1 ? ` <span class="muted">(needs ${o.quantity}; one is built)</span>` : ""}</td><td>${o.size_mm.map((x) => esc(x)).join(" x ")} mm</td><td>${o.parts}</td><td>${o.joints}</td></tr>`).join("")}</tbody></table>
+      <table><thead><tr><th>Object</th><th>Size</th><th>Parts</th></tr></thead><tbody>${sc.objects.map((o) =>
+        `<tr><td>${esc(o.name)}${o.quantity > 1 ? ` <span class="muted">(needs ${o.quantity}; one is built)</span>` : ""}</td><td>${o.size_mm.map((x) => esc(x)).join(" x ")} mm</td><td>${o.parts}</td></tr>`).join("")}</tbody></table>
       <div class="muted">Colours: ${sc.slots.length ? sc.slots.map((x) => `${esc(x.name)} uses ${esc(sources[x.source] || x.source)}${x.filament ? " (" + esc(x.filament.name) + ")" : ""}`).join("; ") : "no colour slots yet, every part is grey"} ${(sc.paint || []).length ? "<br>Painted by the file: " + sc.paint.map((x) => `filament ${esc(x.number)} uses ${x.source === "variant filament" ? "the variant's filament (" + esc(x.filament.name) + ")" : x.source === "file colour" ? "the file's own colour" : "no colour: grey"}`).join("; ") : ""}</div>
       ${w.length ? `<details open><summary>${w.length} note(s) from the build</summary><ul>${w.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>` : ""}
       <div class="muted mono" style="margin:6px 0">${esc(sc.file)}${sc.previous_exists ? "<br>the scene before the last rebuild is kept next to it as scene.previous.blend" : ""}</div>
@@ -39,9 +39,8 @@ function ascDraw() {
     body = '<div class="muted">No scene built yet.</div>';
   }
   box.innerHTML = `<div class="panel"><h2>Render scene (Blender)</h2>
-    <p class="muted">Blender builds one scene for the product from what you saved above: every part of the chosen objects as its own mesh, a pivot at each joint you confirmed
-      (hinges turn only about their axis and stop at the range you set), and one material per colour slot made from the filament's saved properties. If the product has
-      several objects, one of each is laid out in a row. You then pose it and set the camera in Blender, and step 7 reads them back and renders. Colours painted
+    <p class="muted">Blender builds one scene for the product from what you saved above: every part of the chosen objects as its own mesh, and one material per colour slot made from the filament's saved properties. If the product has
+      several objects, one of each is laid out in a row. You then set the camera in Blender, and step 6 reads it back and renders. Posing is done in Pose &amp; render. Colours painted
       inside the file are built too: each filament the file paints with becomes a material, coloured by the variant's paint-colour mapping (or the file's own colour). This was written against Blender's documented Python interface and tried in Blender 5.0.1 only.</p>
     <div class="toolbar"><label>Colour the scene with <select id="asc-variant"><option value="">the placeholder filaments</option>${d.variants.map((v) => `<option value="${v.id}" ${String(v.id) === String(asc.variant) ? "selected" : ""}>${esc(v.title || "variant " + v.id)}</option>`).join("")}</select></label>
       <button class="primary" id="asc-build" ${running ? "disabled" : ""}>${sc.exists ? "Build the scene again" : "Build the scene"}</button>

@@ -1,6 +1,6 @@
 """Autopilot (0.47.0): one click runs the whole pipeline in the background and tells you when it is done.
 
-presets -> scan -> analyse -> shopify -> match -> models -> joints -> slice -> render -> report
+presets -> scan -> analyse -> shopify -> match -> models -> slice -> render -> report
 
 It is ONE job in the existing job engine (Background tasks page): each step is a stage with a saved checkpoint, so a restart resumes at the step that
 did not finish, and a step that waits (scan, slicer, Blender) parks the job instead of holding a thread. Every step reuses the code the pages already
@@ -9,7 +9,6 @@ use; nothing here measures, slices or matches by itself.
 Decisions it makes FOR you (all reversible, all listed in the report, all switchable in config.yaml `autopilot:`):
 - a match is confirmed when its score is at least `auto_confirm_score` AND it beats the runner-up by `auto_confirm_margin`;
 - a product's model is "every object in the confirmed file, one each" (files with more than `max_objects_auto` objects are left for you);
-- a joint candidate is confirmed when its confidence is at least `joint_confirm_confidence`.
 Everything it is unsure about goes into the report's "needs you" list instead. One product failing never stops the others.
 """
 from __future__ import annotations
@@ -39,13 +38,13 @@ from app.services.jobs.engine import AwaitApproval, JobCancelled, JobContext, Re
 
 log = logging.getLogger("forge.autopilot")
 
-STEPS = ("presets", "scan", "analyse", "shopify", "match", "models", "joints", "slice", "render")
+STEPS = ("presets", "scan", "analyse", "shopify", "match", "models", "slice", "render")
 MODEL_EXTS = {"3mf", "stl", "obj"}
 CAP = 300                                   # entries kept per list in the saved result
 
 
 class AutopilotInput(BaseModel):
-    steps: list[Literal["presets", "scan", "analyse", "shopify", "match", "models", "joints", "slice", "render"]] | None = Field(
+    steps: list[Literal["presets", "scan", "analyse", "shopify", "match", "models", "slice", "render"]] | None = Field(
         None, description="which steps to run; omitted = the steps listed in config.yaml `autopilot.steps`")
     product_ids: list[int] = Field(default_factory=list, max_length=5000, description="only these products (omitted = every product)")
     notify: bool = True
@@ -275,39 +274,6 @@ def _products_with_model(ctx: JobContext) -> list[tuple[int, str]]:
         return [(p.id, p.title) for p in _products(ctx, s) if p.id in have]
 
 
-def _st_joints(ctx: JobContext) -> dict[str, Any]:
-    if not _on(ctx, "joints"):
-        return _off("joints")
-    from app.services.assisted import joint_service as js
-    ap, led, found, confirmed = _ap(ctx), _ledger(), 0, 0
-    for pid, title in _products_with_model(ctx):
-        ctx.check_cancel()
-        try:
-            with ctx.session() as s:
-                if not js.list_joints(s, pid, overlay=False)["joints"]:
-                    js.detect(s, ctx.cfg, ctx.rt.registry, pid)
-                    s.commit()
-                rows = js.list_joints(s, pid, overlay=False)["joints"]
-                found += len(rows)
-                undecided = 0
-                for j in rows:
-                    if j["status"] != "candidate" or j["stale"]:
-                        continue
-                    if (j["confidence"] or 0) >= ap.joint_confirm_confidence:
-                        js.decide(s, j["id"], status="confirmed")
-                        confirmed += 1
-                    else:
-                        undecided += 1
-                s.commit()
-                if undecided:
-                    _add(led, "needs_you", f"'{title}': {undecided} joint candidate(s) below confidence {ap.joint_confirm_confidence:g} to review")
-        except ForgeError as exc:
-            _add(led, "problems", f"joints for '{title}': {exc}")
-    _add(led, "done", f"{confirmed} joint(s) confirmed of {found} found")
-    led["counts"] = {"joints_found": found, "joints_confirmed": confirmed}
-    return led
-
-
 def _st_slice_start(ctx: JobContext) -> dict[str, Any]:
     if not _on(ctx, "slice"):
         return _off("slice")
@@ -415,7 +381,7 @@ def _st_render(ctx: JobContext) -> dict[str, Any]:
                     continue
                 ok = builder.start(pid, None, False)
             else:
-                ok = builder.start_render(pid, {"variant_ids": [], "camera_id": None, "pose": None, "width": None, "height": None,
+                ok = builder.start_render(pid, {"variant_ids": [], "camera_id": None, "width": None, "height": None,
                                                 "samples": None, "background": "white", "printed_look": False, "printed_look_strength": None})
             if not ok:
                 ctx.flush_partial()
@@ -441,7 +407,7 @@ def _report(ctx: JobContext) -> dict[str, Any]:
     for n in names:
         c.update(res[n].get("counts") or {})
     headline = (f"Forge autopilot finished: {c.get('auto_confirmed', 0)} match(es) confirmed, {c.get('models_saved', 0)} model(s) saved, "
-                f"{c.get('joints_confirmed', 0)} joint(s) confirmed, {c.get('sliced', 0)} sliced"
+                f"{c.get('sliced', 0)} sliced"
                 + (f" ({c.get('failed')} failed)" if c.get("failed") else "") + f", {c.get('rendered', 0)} rendered. "
                 f"{len(needs)} thing(s) need you, {len(problems)} problem(s).")
     out_dir = ctx.cfg.data_dir / "autopilot"
@@ -509,11 +475,11 @@ def _stage(name: str, state: str, fn) -> Stage:
 
 AUTOPILOT = TaskType(
     name="autopilot", input_model=AutopilotInput,
-    summary="Run the whole pipeline: slicer presets, scan, analyse, Shopify, match, models, joints, slice, render, then a report and a notification.",
+    summary="Run the whole pipeline: slicer presets, scan, analyse, Shopify, match, models, slice, render, then a report and a notification.",
     describe=lambda d: "Autopilot" + (f" ({len(d['product_ids'])} product(s))" if d.get("product_ids") else " (all products)"),
     stages=[_stage("presets", "syncing", _st_presets), _stage("scan", "discovering", _st_scan), _stage("analyse", "discovering", _st_analyse),
             _stage("shopify", "syncing", _st_shopify), _stage("match", "matching", _st_match), _stage("models", "preparing", _st_models),
-            _stage("joints", "preparing", _st_joints), _stage("slice_start", "slicing", _st_slice_start),
+            _stage("slice_start", "slicing", _st_slice_start),
             _stage("slice_wait", "slicing", _st_slice_wait), _stage("render", "calculating", _st_render), Stage("report", "saving", _report)],
     build_result=lambda ctx: {"summary": ctx.results["report"]["headline"], **ctx.results["report"]},
 )

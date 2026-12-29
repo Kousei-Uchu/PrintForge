@@ -17,7 +17,6 @@ from app.services.asset_indexer.formats import FormatRegistry
 from app.services.assisted import open_slicer
 from app.services.library.usage import touch_opened
 from app.services.assisted import queue as queue_svc
-from app.services.assisted import joint_service as joint_svc
 from app.services.assisted import review as review_svc
 from app.services.render import builder as scene_builder
 from app.services.render import renders as render_svc
@@ -64,49 +63,6 @@ class CopyColoursIn(BaseModel):
 @router.get("/api/assisted/products/{product_id}/suggestions")
 def suggestions(product_id: int, limit: int = 10, db: Session = Depends(get_db)) -> dict[str, Any]:
     return {"items": svc.suggestions(db, product_id, max(1, min(limit, 50)))}
-
-
-class ConnectIn(BaseModel):
-    body_ids: list[str] = Field(min_length=1, description='ids that stay put: "6" = object 6, "4/2" = part 2 of object 4')
-    appendage_ids: list[str] = Field(min_length=1, description="ids that move together onto the body")
-    plate: int = Field(1, ge=1)
-    radius_tolerance: float = Field(0.8, gt=0, le=10)
-    match_facing: bool = True
-    twist_deg: float = Field(0.0, ge=-360, le=360, description="extra turn about the neck axis, degrees")
-    limb_mode: str = Field("auto", pattern="^(auto|outward|down)$", description="which way the moved piece's limb points")
-    save: bool = False
-    name: str | None = None
-
-
-@router.post("/api/products/{product_id}/connections/solve")
-def solve_connection(product_id: int, body: ConnectIn, db: Session = Depends(get_db), cfg: AppConfig = Depends(get_config),
-                     reg: FormatRegistry = Depends(get_registry)) -> dict[str, Any]:
-    """Find the ball and socket between the chosen body and appendage pieces (D74). With save=true the result is kept. Nothing about printing changes."""
-    from app.services.assisted import connect_service as cs
-    solved = cs.solve(db, cfg, reg, product_id, body_ids=body.body_ids, appendage_ids=body.appendage_ids, plate=body.plate,
-                      radius_tolerance=body.radius_tolerance, match_facing=body.match_facing, twist_deg=body.twist_deg, limb_mode=body.limb_mode)
-    if solved["found"] and body.save:
-        row = cs.save(db, product_id, solved, body.name)
-        record_audit(db, actor_type="user", action="product_connection.save", resource_type="product", resource_id=product_id,
-                     operation={"connection_id": row.id, "body": body.body_ids, "appendage": body.appendage_ids})
-        db.commit()
-        solved["saved"] = cs.as_dict(row)
-    return jsonable(solved)
-
-
-@router.get("/api/products/{product_id}/connections")
-def list_connections(product_id: int, db: Session = Depends(get_db)) -> dict[str, Any]:
-    from app.services.assisted import connect_service as cs
-    return jsonable({"items": cs.list_connections(db, product_id)})
-
-
-@router.delete("/api/connections/{connection_id}")
-def delete_connection(connection_id: int, db: Session = Depends(get_db)) -> dict[str, Any]:
-    from app.services.assisted import connect_service as cs
-    cs.delete(db, connection_id)
-    record_audit(db, actor_type="user", action="product_connection.delete", resource_type="product_connection", resource_id=connection_id)
-    db.commit()
-    return {"ok": True}
 
 
 @router.get("/api/assisted/assets/{asset_id}/product-suggestions")
@@ -212,20 +168,6 @@ class LooseIn(BaseModel):
     object_id: int
     part_ids: list[int] = Field(default_factory=list, max_length=200, description="parts of the object that print as their own pieces; empty = print the object as one piece")
     orientation: dict[str, str] | None = Field(default=None, description="way up per loose part number: file, auto, z-, x+, x-, y+, y-; omitted = keep what is saved")
-
-
-@router.get("/api/products/{product_id}/loose-suggestions")
-def get_loose_suggestions(product_id: int, db: Session = Depends(get_db), cfg: AppConfig = Depends(get_config),
-                          registry: FormatRegistry = Depends(get_registry)) -> dict[str, Any]:
-    """Parts that look loose because no other part sits inside them or touches them (D52). A suggestion only; nothing is saved."""
-    return jsonable(joint_svc.suggest_loose(db, cfg, registry, product_id))
-
-
-@router.get("/api/products/{product_id}/structure")
-def get_structure(product_id: int, db: Session = Depends(get_db), cfg: AppConfig = Depends(get_config),
-                  registry: FormatRegistry = Depends(get_registry)) -> dict[str, Any]:
-    """How the shells of each object are joined and in what order (chain, tree or mesh), at the printed size (D54). Read only."""
-    return jsonable(joint_svc.structure(db, cfg, registry, product_id))
 
 
 @router.put("/api/products/{product_id}/loose-parts")
@@ -451,127 +393,6 @@ def variant_costs(product_id: int, body: VariantCostsIn, db: Session = Depends(g
     return jsonable(out)
 
 
-class DetectJointsIn(BaseModel):
-    object_ids: list[int] | None = None
-
-
-class JointPatch(BaseModel):
-    status: str | None = Field(None, pattern="^(candidate|confirmed|rejected)$")
-    owner_kind: str | None = Field(None, pattern="^(revolute|spherical|contact)$")
-    clear_owner_kind: bool = False
-    notes: str | None = Field(None, max_length=2000)
-    limit_min_deg: float | None = Field(None, description="owner-set range of motion in degrees (rest pose = 0); a ball joint applies it to each angle")
-    limit_max_deg: float | None = None
-    clear_limits: bool = False
-    assembly: str | None = Field(None, pattern="^(printed|aligned)$", description="between two separate objects only: keep the socket piece's printed orientation, or turn it so the socket mouth faces the ball's stem")
-
-
-@router.get("/api/products/{product_id}/joints")
-def get_joints(product_id: int, db: Session = Depends(get_db)) -> dict[str, Any]:
-    return jsonable(joint_svc.list_joints(db, product_id))
-
-
-@router.post("/api/products/{product_id}/joints/detect")
-def detect_joints(product_id: int, body: DetectJointsIn, db: Session = Depends(get_db), cfg: AppConfig = Depends(get_config),
-                  reg: FormatRegistry = Depends(get_registry)) -> dict[str, Any]:
-    out = joint_svc.detect(db, cfg, reg, product_id, object_ids=body.object_ids)
-    record_audit(db, actor_type="user", action="product_model.joints.detect", resource_type="product", resource_id=product_id,
-                 operation={"object_ids": body.object_ids}, result={"found": out["found"]})
-    db.commit()
-    return jsonable(out)
-
-
-@router.patch("/api/joints/{joint_id}")
-def patch_joint(joint_id: int, body: JointPatch, db: Session = Depends(get_db)) -> dict[str, Any]:
-    j = joint_svc.decide(db, joint_id, status=body.status, owner_kind=body.owner_kind, clear_owner_kind=body.clear_owner_kind, notes=body.notes,
-                         limit_min_deg=body.limit_min_deg, limit_max_deg=body.limit_max_deg, clear_limits=body.clear_limits, assembly=body.assembly)
-    record_audit(db, actor_type="user", action="product_model.joints.decide", resource_type="product_joint", resource_id=joint_id,
-                 operation=body.model_dump(exclude_none=True))
-    db.commit()
-    return jsonable(joint_svc.joint_dict(j, overlay=True))
-
-
-class JointsConfirmIn(BaseModel):
-    confirmed_ids: list[int] = Field(default_factory=list)
-    reject_unselected: bool = True
-
-
-@router.post("/api/products/{product_id}/joints/confirm-selection")
-def confirm_joint_selection(product_id: int, body: JointsConfirmIn, db: Session = Depends(get_db)) -> dict[str, Any]:
-    data = joint_svc.list_joints(db, product_id)
-    confirmed = set(int(i) for i in body.confirmed_ids)
-    changed = {"confirmed": [], "rejected": []}
-    for j in data.get("joints", []):
-        jid = int(j["id"])
-        if jid in confirmed:
-            if j["status"] != "confirmed":
-                joint_svc.decide(db, jid, status="confirmed")
-                changed["confirmed"].append(jid)
-        elif body.reject_unselected and j["status"] == "candidate":
-            joint_svc.decide(db, jid, status="rejected")
-            changed["rejected"].append(jid)
-    record_audit(db, actor_type="user", action="product_model.joints.confirm_selection", resource_type="product", resource_id=product_id,
-                 operation=body.model_dump())
-    db.commit()
-    return {"ok": True, **changed, "counts": joint_svc.list_joints(db, product_id).get("counts", {})}
-
-
-class PoseIn(BaseModel):
-    object_id: int
-    root_part: int | None = None
-    values: dict[int, float | list[float]] = Field(default_factory=dict, description="joint id -> angle in degrees (hinge) or [x, y, z] degrees (ball)")
-
-
-@router.get("/api/products/{product_id}/kinematics")
-def get_kinematics(product_id: int, db: Session = Depends(get_db)) -> dict[str, Any]:
-    return jsonable(joint_svc.kinematic_summary(db, product_id))
-
-
-@router.post("/api/products/{product_id}/kinematics/pose")
-def pose_kinematics(product_id: int, body: PoseIn, db: Session = Depends(get_db)) -> dict[str, Any]:
-    return jsonable(joint_svc.pose_object(db, product_id, body.object_id, root_part=body.root_part, values=body.values))
-
-
-class PoseBetweenIn(BaseModel):
-    joint_id: int
-    angles: list[float] | None = Field(None, description="[x, y, z] degrees about the ball centre, in the plate's fixed axes; omitted = just assembled")
-    assembly: str | None = Field(None, pattern="^(printed|aligned)$", description="try this assembly without saving it")
-
-
-@router.post("/api/products/{product_id}/kinematics/pose-between")
-def pose_between(product_id: int, body: PoseBetweenIn, db: Session = Depends(get_db)) -> dict[str, Any]:
-    return jsonable(joint_svc.pose_between(db, product_id, body.joint_id, angles=body.angles, mode=body.assembly))
-
-
-class SavePoseIn(BaseModel):
-    object_id: int
-    name: str = Field(min_length=1, max_length=120)
-    root_part: int | None = None
-    values: dict[int, float | list[float]] = Field(default_factory=dict)
-
-
-@router.get("/api/products/{product_id}/poses")
-def get_poses(product_id: int, db: Session = Depends(get_db)) -> dict[str, Any]:
-    return jsonable(joint_svc.list_poses(db, product_id))
-
-
-@router.put("/api/products/{product_id}/poses")
-def put_pose(product_id: int, body: SavePoseIn, db: Session = Depends(get_db)) -> dict[str, Any]:
-    out = joint_svc.save_pose(db, product_id, body.object_id, body.name, root_part=body.root_part, values=body.values)
-    record_audit(db, actor_type="user", action="product_model.pose.save", resource_type="product", resource_id=product_id,
-                 operation={"object_id": body.object_id, "name": body.name})
-    db.commit()
-    return jsonable(out)
-
-
-@router.delete("/api/poses/{pose_id}")
-def remove_pose(pose_id: int, db: Session = Depends(get_db)) -> dict[str, Any]:
-    pid = joint_svc.delete_pose(db, pose_id)
-    record_audit(db, actor_type="user", action="product_model.pose.delete", resource_type="product_pose", resource_id=pose_id)
-    db.commit()
-    return jsonable(joint_svc.list_poses(db, pid))
-
-
 @router.post("/api/assisted/profiles/{profile_id}/override", status_code=201)
 def profile_override(profile_id: int, body: OverrideIn, db: Session = Depends(get_db), cfg: AppConfig = Depends(get_config)) -> dict[str, Any]:
     row = review_svc.create_override(db, cfg, profile_id, body.changes, body.name)
@@ -615,13 +436,12 @@ def open_render_scene(product_id: int, db: Session = Depends(get_db), cfg: AppCo
 # ---------------------------------------------------------------------------------------------------- render scene, part 2 (0.32.0, D63)
 
 class ReadBackIn(BaseModel):
-    pose_name: str | None = Field(None, max_length=120)    # also save the joints' current values in the scene as a pose with this name
+    pass
 
 
 class RenderIn(BaseModel):
     variant_ids: list[int] = Field(default_factory=list, max_length=40)     # none = the slots' placeholder filaments
     camera_id: int | None = None                                           # none = Forge's automatic three-quarter view
-    pose: str | None = Field(None, max_length=120)
     width: int | None = Field(None, ge=64, le=8192)
     height: int | None = Field(None, ge=64, le=8192)
     samples: int | None = Field(None, ge=1, le=4096)
@@ -652,8 +472,8 @@ def get_renders(product_id: int, db: Session = Depends(get_db), cfg: AppConfig =
 @router.post("/api/products/{product_id}/render-scene/read-back", status_code=202)
 def read_back_scene(product_id: int, body: ReadBackIn, request: Request, db: Session = Depends(get_db), cfg: AppConfig = Depends(get_config)) -> dict[str, Any]:
     scene_builder.blender_exe(cfg)
-    out = _start(request, request.app.state.scene_builder.start_readback(product_id, body.pose_name))
-    record_audit(db, actor_type="user", action="render_scene.read_back", resource_type="product", resource_id=product_id, operation={"pose_name": body.pose_name})
+    out = _start(request, request.app.state.scene_builder.start_readback(product_id))
+    record_audit(db, actor_type="user", action="render_scene.read_back", resource_type="product", resource_id=product_id)
     db.commit()
     return out
 
@@ -663,7 +483,7 @@ def start_renders(product_id: int, body: RenderIn, request: Request, db: Session
     scene_builder.blender_exe(cfg)
     out = _start(request, request.app.state.scene_builder.start_render(product_id, body.model_dump()))
     record_audit(db, actor_type="user", action="render.start", resource_type="product", resource_id=product_id,
-                 operation={"variants": body.variant_ids, "camera_id": body.camera_id, "pose": body.pose})
+                 operation={"variants": body.variant_ids, "camera_id": body.camera_id})
     db.commit()
     return out
 

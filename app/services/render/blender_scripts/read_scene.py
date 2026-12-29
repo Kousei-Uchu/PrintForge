@@ -1,7 +1,6 @@
 """Runs INSIDE Blender:  blender -b --factory-startup --python read_scene.py -- <spec.json> <scripts folder>
 
-Opens the saved scene read-only (it never saves) and reports what the owner set up in Blender: every camera (place, lens, picture size) and the
-joints' current values (the pose). Forge stores them. Prints one FORGE_RESULT: line. Verified in Blender 5.0.1 only (D63)."""
+Opens the saved scene read-only (it never saves) and reports what the owner set up in Blender: every camera (place, lens, picture size). Forge stores them. Prints one FORGE_RESULT: line. Verified in Blender 5.0.1 only (D63)."""
 import json
 import math
 import sys
@@ -30,10 +29,7 @@ def main():
                      "quaternion": [float(quat.w), float(quat.x), float(quat.y), float(quat.z)],
                      "resolution_x": int(scene.render.resolution_x), "resolution_y": int(scene.render.resolution_y),
                      "is_scene_camera": scene.camera is not None and scene.camera.name == o.name})
-    pose = fc.read_pose()
-    if not fc.joint_empties():
-        fc.warn("the scene has no Forge joints, so there is no pose to read")
-    return {"ok": True, "blender": bpy.app.version_string, "cameras": cams, "pose": pose, "warnings": fc.warnings}
+    return {"ok": True, "blender": bpy.app.version_string, "cameras": cams, "warnings": fc.warnings}
 
 
 try:
