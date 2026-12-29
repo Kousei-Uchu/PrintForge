@@ -9,6 +9,7 @@ numpy>=1.26
 Pillow>=10.0           # reads store colour swatch pictures (catalogue suggestions, D73)
 scipy>=1.11
 trimesh>=4.0           # reads the model file for connect_joints (ball and socket connections, D74)
+jointlab @ git+https://github.com/Kousei-Uchu/JointLab@master   # the built-in posing view; Forge starts it itself
 plotly>=5.0            # optional: only the before/after preview page of connect_joints
 pytest>=8.0
 

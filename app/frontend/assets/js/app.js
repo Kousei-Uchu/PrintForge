@@ -8,7 +8,7 @@ const SECTIONS = [
   { id: "scripts", title: "Scripts", sub: "For advanced users: small Python scripts that bulk-edit your library. Nothing changes until you press Apply.", render: renderScripts },
   { id: "matching", title: "Match files", sub: "Forge suggests which file belongs to which product. Check each suggestion, then confirm or reject it.", render: renderMatching },
   { id: "assisted", title: "Slice a product", sub: "Pick a product, say which objects make it up, then slice to get print time, filament and cost.", render: renderAssisted },
-  { id: "jointlab", title: "JointLab render", sub: "Turn a scene posed and lit in JointLab into a finished picture.", render: renderJointlab },
+  { id: "jointlab", title: "Pose & render", sub: "Pose and light a print, watch the preview, then render the finished picture.", render: renderJointlab },
   { id: "slicing", title: "Slicer setup", sub: "Your slicer programs, printers and profiles. Set this up once.", render: renderSlicing },
   { id: "filaments", title: "Filaments", sub: "The filament you own. Used for colours and for working out cost.", render: renderFilaments },
   { id: "parts", title: "Parts", sub: "Extras you buy for a product (magnets, screws, boxes). Their cost is added to the product's cost.", render: renderParts },

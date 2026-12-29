@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app import __version__
 from app.api.routes import jointlab as jointlab_routes
+from app.services import jointlab
 from app.api.routes import writeback as writeback_routes
 from app.services.shopify.writeback import WritebackDisabled
 from app.api.routes import agent, analytics, mcp as mcp_routes, autopilot as autopilot_routes, assisted, assets, catalogue, consumables, filaments, health, history, jobs, library, matching, parts, plates, production, products, scripting, settings, slicing
@@ -120,6 +121,7 @@ def create_app(config: AppConfig | None = None, registry: FormatRegistry | None 
             sync_manager.wait(timeout=10)
             slice_manager.shutdown()
             engine.dispose()
+            jointlab.stop()
             log.info("Forge stopped")
 
     app = FastAPI(title="Forge", version=__version__, lifespan=lifespan)
