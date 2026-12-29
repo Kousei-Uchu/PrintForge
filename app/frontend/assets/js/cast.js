@@ -4,10 +4,11 @@
 async function renderCast(view) {
   view.innerHTML = `<p><a href="#jointlab">Back to Pose &amp; render</a></p>
     <p><button id="cast-usb">Connect Quest over USB</button> <button id="cast-live">Start live video (OBS)</button> <button id="cast-end">Stop it</button> <label>Screen <select id="cast-screen"></select></label>
-      <button id="cast-full">Full screen</button> <span id="cast-note" class="muted" role="status"></span></p>
+      <button id="cast-full">Full screen</button> <button id="cast-apps">Install programs</button> <span id="cast-note" class="muted" role="status"></span></p>
     <img id="cast-img" alt="This PC's screen" style="display:block;width:100%;background:#000">
     <video id="cast-video" autoplay muted playsinline hidden style="display:block;width:100%;background:#000"></video>`;
   const q = (s) => view.querySelector(s), img = q("#cast-img"), note = q("#cast-note"), pick = q("#cast-screen");
+  q("#cast-apps").onclick = () => showRequiredApps(true).catch((e) => { note.textContent = e.message; });
 
   q("#cast-usb").onclick = async () => {
     try {
