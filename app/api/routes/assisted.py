@@ -580,18 +580,25 @@ def render_all(product_id: int, body: PictureIn, db: Session = Depends(get_db),
 class PreviewSceneIn(BaseModel):
     scene: str = Field(max_length=2_000_000)
     glb_base64: str
+    variant: str | None = None     # a variant's title, "" for the file's own colours, nothing for the first variant
 
 
 @router.post("/api/jointlab/preview", status_code=202)
 def preview_pose(body: PreviewSceneIn, db: Session = Depends(get_db), cfg: AppConfig = Depends(get_config)) -> dict[str, str]:
-    """A quick picture of the pose on screen in JointLab, in the first variant's colours. The pose is not saved."""
+    """A quick picture of the pose on screen in JointLab, in the colours picked there. The pose is not saved."""
     try:
         scene = json.loads(body.scene)
         product_id = int(re.fullmatch(r"forge-p(\d+)\.3mf", scene["model"]["source"])[1])
     except (ValueError, KeyError, TypeError) as exc:
         raise InvalidOperationError("this scene is not from one of Forge's products") from exc
     variants, _ = jointlab_product.variant_colours(svc.model_dict(db, product_id))
-    title, swaps = variants[0]
+    if body.variant == "":
+        title, swaps = "file colours", []
+    else:
+        found = variants[0] if body.variant is None else next((v for v in variants if v[0] == body.variant), None)
+        if found is None:
+            raise InvalidOperationError("that variant is no longer on this product; pick the colours again")
+        title, swaps = found
     render_id = jointlab_render.start(cfg, json.dumps(scene | {"recolour": swaps}), body.glb_base64, 32,
                                       f"preview of product {product_id}|{title}"[:200], first=True)
     return {"id": render_id}
