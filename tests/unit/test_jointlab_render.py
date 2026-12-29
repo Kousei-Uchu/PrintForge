@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import json
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -45,3 +46,10 @@ def test_a_second_render_waits_its_turn(tmp_path, monkeypatch):
     jointlab_render._queue.join()
     assert len(ran) == 2
     assert {r["state"] for r in jointlab_render.listing(cfg)} == {"done"}
+
+    # the same pose asked for at another quality is its own render
+    args = (cfg, _scene(), base64.b64encode(GLB).decode())
+    monkeypatch.setattr(jointlab_render.builder, "run_blender",
+                        lambda exe, spec, *a, **k: (time.sleep(.2), (spec.parent / "render.png").write_bytes(b"png")))
+    assert jointlab_render.start(*args, 32, "green") != jointlab_render.start(*args, 128, "green")
+    jointlab_render._queue.join()

@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 import binascii
 import hashlib
+import itertools
 import json
 import queue
 import re
@@ -18,8 +19,9 @@ from app.services.render import builder
 
 SCRIPT = Path(__file__).parent / "blender_scripts" / "jointlab_scene.py"
 MAX_MODEL = 200 * 1024 * 1024
-_queue: queue.Queue = queue.Queue()
-_pending: dict[str, str] = {}            # render id -> name, for everything queued or rendering
+_queue: queue.PriorityQueue = queue.PriorityQueue()      # previews first, then in the order asked
+_order = itertools.count()
+_pending: dict[str, tuple] = {}          # render id -> what was asked, for everything queued or rendering
 _lock = threading.Lock()
 _worker: threading.Thread | None = None
 
@@ -70,7 +72,7 @@ def _run(exe: str, folder: Path, samples: int, name: str) -> None:
 
 def _work() -> None:
     while True:
-        exe, folder, samples, name = _queue.get()
+        _, _, exe, folder, samples, name = _queue.get()
         try:
             _run(exe, folder, samples, name)
         finally:
@@ -79,18 +81,19 @@ def _work() -> None:
             _queue.task_done()
 
 
-def start(cfg: AppConfig, scene_text: str, glb_base64: str, samples: int, name: str) -> str:
+def start(cfg: AppConfig, scene_text: str, glb_base64: str, samples: int, name: str, first: bool = False) -> str:
     """Queue a render and return its id. Asking again for a picture that is still waiting does not add a second one."""
     global _worker
     exe = builder.blender_exe(cfg)
+    asked = (name, samples, hashlib.sha256(scene_text.encode()).hexdigest())
     with _lock:
-        waiting = next((i for i, n in _pending.items() if n == name), None)
+        waiting = next((i for i, a in _pending.items() if a == asked), None)
         if waiting:
             return waiting
         folder = save(cfg, scene_text, glb_base64)
         _write(folder, state="queued", name=name)
-        _pending[folder.name] = name
-        _queue.put((exe, folder, samples, name))
+        _pending[folder.name] = asked
+        _queue.put((0 if first else 1, next(_order), exe, folder, samples, name))
         if _worker is None:
             _worker = threading.Thread(target=_work, daemon=True)
             _worker.start()

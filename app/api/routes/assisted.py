@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 from typing import Any
 
 from fastapi import APIRouter, Depends, Request
@@ -534,9 +535,9 @@ class PoseIn(BaseModel):
 
 
 @router.post("/api/assisted/products/{product_id}/jointlab")
-def send_to_jointlab(product_id: int, body: PoseIn, db: Session = Depends(get_db), cfg: AppConfig = Depends(get_config),
+def send_to_jointlab(product_id: int, body: PoseIn, request: Request, db: Session = Depends(get_db), cfg: AppConfig = Depends(get_config),
                      reg: FormatRegistry = Depends(get_registry)) -> dict[str, str]:
-    return {"url": jointlab_product.send(db, cfg, reg, product_id, body.asset_id)}
+    return {"url": jointlab_product.send(db, cfg, reg, product_id, body.asset_id, request.url.port)}
 
 
 @router.get("/api/assisted/products/{product_id}/jointlab/scenes")
@@ -574,6 +575,26 @@ def render_all(product_id: int, body: PictureIn, db: Session = Depends(get_db),
                cfg: AppConfig = Depends(get_config)) -> dict[str, Any]:
     """Every pose in the product's pose file, for every variant."""
     return _render(db, cfg, product_id, jointlab_product.scenes(cfg, product_id)[::-1], body)
+
+
+class PreviewSceneIn(BaseModel):
+    scene: str = Field(max_length=2_000_000)
+    glb_base64: str
+
+
+@router.post("/api/jointlab/preview", status_code=202)
+def preview_pose(body: PreviewSceneIn, db: Session = Depends(get_db), cfg: AppConfig = Depends(get_config)) -> dict[str, str]:
+    """A quick picture of the pose on screen in JointLab, in the first variant's colours. The pose is not saved."""
+    try:
+        scene = json.loads(body.scene)
+        product_id = int(re.fullmatch(r"forge-p(\d+)\.3mf", scene["model"]["source"])[1])
+    except (ValueError, KeyError, TypeError) as exc:
+        raise InvalidOperationError("this scene is not from one of Forge's products") from exc
+    variants, _ = jointlab_product.variant_colours(svc.model_dict(db, product_id))
+    title, swaps = variants[0]
+    render_id = jointlab_render.start(cfg, json.dumps(scene | {"recolour": swaps}), body.glb_base64, 32,
+                                      f"preview of product {product_id}|{title}"[:200], first=True)
+    return {"id": render_id}
 
 
 @router.delete("/api/assisted/products/{product_id}/jointlab/scenes/{name}")
