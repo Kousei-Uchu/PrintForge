@@ -15,6 +15,8 @@ from app.core.config import AppConfig
 from app.core.exceptions import InvalidOperationError, NotFoundError, PermissionDeniedError
 from app.models.audit_log import record_audit
 from app.services import jointlab, required_apps
+from app.services.assisted import service as assisted
+from app.services.jointlab import product
 from app.services.render import jointlab_render
 
 router = APIRouter(tags=["jointlab"])
@@ -25,6 +27,13 @@ class SceneRenderIn(BaseModel):
     glb_base64: str
     samples: int = Field(128, ge=1, le=4096)
     name: str = Field("scene", max_length=200)
+
+
+@router.get("/api/jointlab/products/{product_id}/variant-colours")
+def variant_colours(product_id: int, db: Session = Depends(get_db)) -> dict[str, Any]:
+    """What JointLab needs to show a variant's filament colours: the same swaps the variant's render uses."""
+    variants, warnings = product.variant_colours(assisted.model_dict(db, product_id))
+    return {"variants": [{"title": title, "swaps": swaps} for title, swaps in variants if title], "warnings": warnings}
 
 
 @router.get("/api/jointlab/renders")
