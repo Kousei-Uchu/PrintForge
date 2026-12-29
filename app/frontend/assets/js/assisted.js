@@ -63,8 +63,9 @@ function asstRender() {
     { id: "blender-select", n: 3, label: "Select objects" },
     { id: "colours", n: 4, label: "Colours" },
     { id: "slice", n: 5, label: "Slice" },
-    { id: "render", n: 6, label: "Render" },
-    { id: "done", n: 7, label: "Done" },
+    { id: "pose", n: 6, label: "Pose" },
+    { id: "render", n: 7, label: "Render" },
+    { id: "done", n: 8, label: "Done" },
   ];
   const cur = steps.find((s) => s.id === asst.step) || steps[0];
   view.innerHTML = `
@@ -75,6 +76,7 @@ function asstRender() {
   else if (asst.step === "blender-select") asstStepBlenderSelect();
   else if (asst.step === "colours") asstStepColours();
   else if (asst.step === "slice") asstStepSlice();
+  else if (asst.step === "pose") asstStepPose();
   else if (asst.step === "render") asstStepRender();
   else asstStepDone();
 }
@@ -271,6 +273,7 @@ async function asstConfirmSelection(objectIds) {
     const objects = unique.map((object_id) => ({ object_id, quantity: 1 }));
     asst.model = await api(`/api/products/${asst.product.id}/model`, { method: "PUT", body: { asset_id: asst.asset.asset_id, objects, notes: null } });
     asst.selected = new Map(unique.map((id) => [id, 1]));
+    asstSendToJointlab().catch(() => {});        // solve while colours and slicing are done; the Pose step reports errors
     asst.step = "colours";
     asstRender();
   } catch (e) {
@@ -418,7 +421,7 @@ async function asstPollSliceJob(jobId) {
       if (msg) msg.innerHTML = '<span class="tag ok">Slice complete</span>';
       if (result) result.innerHTML = `<div class="banner ok"><b>Done.</b> ${j.print_time_seconds ? `Print time: ${fmtDuration(j.print_time_seconds)}. ` : ""}${j.filament_grams ? `Filament: ${Number(j.filament_grams).toFixed(1)} g.` : ""}</div>
         <div class="as-actions" style="margin-top:10px"><button class="primary" id="as-to-done">Next</button></div>`;
-      const n = document.getElementById("as-to-done"); if (n) n.onclick = () => asstSetStep("render");
+      const n = document.getElementById("as-to-done"); if (n) n.onclick = () => asstSetStep("pose");
       return;
     } else if (j.status === "failed" || j.status === "cancelled") {
       if (msg) msg.innerHTML = `<span class="tag bad">${esc(j.error || j.status)}</span>`;
@@ -436,12 +439,15 @@ async function asstPollSliceJob(jobId) {
 async function asstStepRender() {
   const box = document.getElementById("as-step");
   box.innerHTML = `<div class="as-chosen"><div><div class="muted">Product</div><b>${esc(asst.product.title)}</b></div><span class="spacer"></span><button class="ghost" id="as-back">Back</button></div>
-    <h2>Render in Blender</h2>
+    <h2>Render</h2>
+    <div id="as-scenes"></div>
+    <h3>Or build the scene in Blender yourself</h3>
     <p class="muted">Build/open the render scene in Blender. Set the camera and lighting, then render. Posing is done in Pose &amp; render.</p>
     <div class="as-actions"><button id="as-render-open">Open render scene in Blender</button><button id="as-render-build">Build render scene</button></div>
     <div id="as-render-msg" class="muted" style="margin-top:8px"></div>
     <div class="as-actions" style="margin-top:14px"><button class="primary" id="as-render-done">Done</button></div>`;
-  document.getElementById("as-back").onclick = () => asstSetStep("slice");
+  document.getElementById("as-back").onclick = () => asstSetStep("pose");
+  asstPosedScenes(document.getElementById("as-scenes"));
   document.getElementById("as-render-done").onclick = () => asstSetStep("done");
   document.getElementById("as-render-open").onclick = async () => {
     const m = document.getElementById("as-render-msg"); if (m) m.textContent = "Opening in Blender...";

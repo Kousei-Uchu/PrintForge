@@ -24,6 +24,7 @@ from app.services.render import renders as render_svc
 from app.services.render import scene_io
 from app.services.assisted import service as svc
 from app.services.assisted import slicing as slice_svc
+from app.services.jointlab import product as jointlab_product
 from app.services.slicing.service import job_dict, profile_dict
 from app.services.production.service import jsonable
 
@@ -522,3 +523,18 @@ def delete_render_image(product_id: int, filename: str, db: Session = Depends(ge
     record_audit(db, actor_type="user", action="render.delete", resource_type="product", resource_id=product_id, operation={"file": filename})
     db.commit()
     return {"deleted": filename}
+
+
+class PoseIn(BaseModel):
+    asset_id: int
+
+
+@router.post("/api/assisted/products/{product_id}/jointlab")
+def send_to_jointlab(product_id: int, body: PoseIn, db: Session = Depends(get_db), cfg: AppConfig = Depends(get_config),
+                     reg: FormatRegistry = Depends(get_registry)) -> dict[str, str]:
+    return {"url": jointlab_product.send(db, cfg, reg, product_id, body.asset_id)}
+
+
+@router.get("/api/assisted/products/{product_id}/jointlab/scenes")
+def jointlab_scenes(product_id: int, cfg: AppConfig = Depends(get_config)) -> list[str]:
+    return jointlab_product.scenes(cfg, product_id)
