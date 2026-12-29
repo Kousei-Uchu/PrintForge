@@ -80,13 +80,14 @@ def apps(cfg: AppConfig = Depends(get_config)) -> dict[str, Any]:
 
 
 @router.post("/api/apps/{key}/install", status_code=202)
-def install_app(key: str, body: InstallIn, request: Request, db: Session = Depends(get_db)) -> dict[str, bool]:
+def install_app(key: str, body: InstallIn, request: Request, db: Session = Depends(get_db),
+                cfg: AppConfig = Depends(get_config)) -> dict[str, bool]:
     origin = request.headers.get("origin")
     if origin and origin.split("://", 1)[-1] != request.headers.get("host"):
         raise PermissionDeniedError("installs can only be started from Forge's own page")
     if not body.confirm:
         raise InvalidOperationError("the install was not confirmed")
-    required_apps.install(key)
+    required_apps.install(key, cfg)
     record_audit(db, actor_type="user", action="app.install", resource_type="application", operation={"key": key})
     db.commit()
     return {"started": True}

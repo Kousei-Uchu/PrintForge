@@ -20,7 +20,7 @@ from app import __version__
 from app.api.routes import cast as cast_routes
 from app.api.routes import changes as changes_routes
 from app.api.routes import jointlab as jointlab_routes
-from app.services import jointlab
+from app.services import jointlab, obscast
 from app.api.routes import writeback as writeback_routes
 from app.services.shopify.writeback import WritebackDisabled
 from app.api.routes import agent, analytics, mcp as mcp_routes, autopilot as autopilot_routes, assisted, assets, catalogue, consumables, filaments, health, history, jobs, library, matching, parts, plates, production, products, scripting, settings, slicing
@@ -123,6 +123,7 @@ def create_app(config: AppConfig | None = None, registry: FormatRegistry | None 
             sync_manager.wait(timeout=10)
             slice_manager.shutdown()
             engine.dispose()
+            obscast.stop()
             jointlab.stop()
             log.info("Forge stopped")
 
