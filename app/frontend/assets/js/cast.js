@@ -17,7 +17,7 @@ async function renderCast(view) {
   q("#cast-full").onclick = () => img.requestFullscreen();
 
   const screens = await api("/api/cast/screens");
-  pick.innerHTML = screens.map((s) => `<option value="${s.screen}">${s.screen} (${s.width} × ${s.height})</option>`).join("");
+  pick.innerHTML = `<option value="0">Follow the slicer</option>` + screens.map((s) => `<option value="${s.screen}">${s.screen} (${s.width} × ${s.height})</option>`).join("");
 
   // One frame is asked for only after the last has arrived, so a slow link lowers the frame rate and never queues up.
   const next = () => {

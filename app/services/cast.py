@@ -8,6 +8,7 @@ import io
 import shutil
 import subprocess
 import sys
+import time
 
 import mss
 from PIL import Image, ImageDraw
@@ -15,6 +16,70 @@ from PIL import Image, ImageDraw
 from app.core.exceptions import InvalidOperationError
 
 MAX_WIDTH = 1920  # sharper than this costs frame rate without being readable in the headset
+SLICERS = ("orca-slicer.exe", "orcaslicer.exe", "bambu-studio.exe", "bambustudio.exe")
+_seen: tuple[float, tuple[int, int] | None] = (0.0, None)
+
+
+def _slicer_corner() -> tuple[int, int] | None:
+    """Top-left corner of the monitor holding the largest open slicer window. Windows only."""
+    if sys.platform != "win32":
+        return None
+    import ctypes
+    from ctypes import wintypes as w
+    user, kernel = ctypes.WinDLL("user32"), ctypes.WinDLL("kernel32")
+    each = ctypes.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
+
+    class Info(ctypes.Structure):
+        _fields_ = [("size", w.DWORD), ("monitor", w.RECT), ("work", w.RECT), ("flags", w.DWORD)]
+
+    user.EnumWindows.argtypes = [each, w.LPARAM]
+    user.IsWindowVisible.argtypes = user.IsIconic.argtypes = [w.HWND]
+    user.GetWindowThreadProcessId.argtypes = [w.HWND, ctypes.POINTER(w.DWORD)]
+    user.GetWindowRect.argtypes = [w.HWND, ctypes.POINTER(w.RECT)]
+    user.MonitorFromWindow.argtypes, user.MonitorFromWindow.restype = [w.HWND, w.DWORD], w.HMONITOR
+    user.GetMonitorInfoW.argtypes = [w.HMONITOR, ctypes.POINTER(Info)]
+    kernel.OpenProcess.argtypes, kernel.OpenProcess.restype = [w.DWORD, w.BOOL, w.DWORD], w.HANDLE
+    kernel.QueryFullProcessImageNameW.argtypes = [w.HANDLE, w.DWORD, w.LPWSTR, ctypes.POINTER(w.DWORD)]
+    kernel.CloseHandle.argtypes = [w.HANDLE]
+
+    def program(window) -> str:
+        pid = w.DWORD()
+        user.GetWindowThreadProcessId(window, ctypes.byref(pid))
+        process = kernel.OpenProcess(0x1000, False, pid.value)             # PROCESS_QUERY_LIMITED_INFORMATION
+        if not process:
+            return ""
+        path, length = ctypes.create_unicode_buffer(1024), w.DWORD(1024)
+        ok = kernel.QueryFullProcessImageNameW(process, 0, path, ctypes.byref(length))
+        kernel.CloseHandle(process)
+        return path.value.rsplit("\\", 1)[-1].lower() if ok else ""
+
+    found: list[tuple[int, int]] = []                                      # (area, window)
+
+    @each
+    def look(window, _) -> bool:
+        if user.IsWindowVisible(window) and not user.IsIconic(window) and program(window) in SLICERS:
+            box = w.RECT()
+            user.GetWindowRect(window, ctypes.byref(box))
+            found.append(((box.right - box.left) * (box.bottom - box.top), window))
+        return True
+
+    user.EnumWindows(look, 0)
+    if not found:
+        return None
+    info = Info(size=ctypes.sizeof(Info))
+    if not user.GetMonitorInfoW(user.MonitorFromWindow(max(found)[1], 2), ctypes.byref(info)):
+        return None
+    return info.monitor.left, info.monitor.top
+
+
+def slicer_screen(monitors: list[dict[str, int]]) -> int:
+    """The number of the monitor the slicer is on. With no slicer open it stays where it last was, or screen 1."""
+    global _seen
+    when, corner = _seen
+    if time.monotonic() - when > 1:                  # looking through every window each frame would be wasteful
+        corner = _slicer_corner() or corner
+        _seen = (time.monotonic(), corner)
+    return next((i for i, m in enumerate(monitors) if i and (m["left"], m["top"]) == corner), 1)
 
 
 def screens() -> list[dict[str, int]]:
@@ -41,9 +106,11 @@ def _draw_pointer(picture: Image.Image, x: int, y: int) -> None:
 
 
 def frame(screen: int) -> bytes:
-    """One JPEG picture of a monitor, with the mouse pointer drawn on."""
+    """One JPEG picture of a monitor, with the mouse pointer drawn on. Screen 0 follows the slicer."""
     # A new grabber per frame: mss handles belong to one thread, and requests run on many.
     with mss.mss() as grabber:
+        if screen == 0:
+            screen = slicer_screen(grabber.monitors)
         if not 1 <= screen < len(grabber.monitors):
             raise InvalidOperationError("there is no screen with that number")
         monitor = grabber.monitors[screen]

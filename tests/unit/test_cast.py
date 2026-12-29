@@ -18,3 +18,11 @@ def test_connect_without_adb_says_so(monkeypatch):
     monkeypatch.setattr(cast.shutil, "which", lambda _: None)
     with pytest.raises(InvalidOperationError):
         cast.connect([8765])
+
+
+def test_follows_the_slicer_between_screens(monkeypatch):
+    monitors = [{}, {"left": 0, "top": 0}, {"left": 1920, "top": 0}]
+    for corner, expected in ((None, 1), ((1920, 0), 2), (None, 2), ((0, 0), 1)):      # closed slicer: stay put
+        monkeypatch.setattr(cast, "_slicer_corner", lambda: corner)
+        monkeypatch.setattr(cast, "_seen", (float("-inf"), cast._seen[1]))
+        assert cast.slicer_screen(monitors) == expected
