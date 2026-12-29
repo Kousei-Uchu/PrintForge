@@ -16,13 +16,14 @@ function asstSendToJointlab() {
 async function asstStepPose() {
   const box = document.getElementById("as-step");
   box.innerHTML = `<div class="as-chosen"><div><div class="muted">Product</div><b>${esc(asst.product.title)}</b></div><span class="spacer"></span><button class="ghost" id="as-back">Back</button></div>
-    <h2>Pose and light</h2><p class="muted" id="as-pose-note">Sending the file to JointLab…</p>
+    <h2>Pose and light</h2><p class="muted" id="as-slice-line" role="status"></p><p class="muted" id="as-pose-note">Sending the file to JointLab…</p>
     <iframe id="as-pose" title="Posing" allow="xr-spatial-tracking; fullscreen; camera" style="width:100%;height:75vh;border:0"></iframe>
     <p class="muted">Press <b>Export scene</b> once for each picture you want, then carry on.</p>
     <div class="as-actions"><button class="primary" id="as-pose-next">Next</button></div>`;
   document.getElementById("as-back").onclick = () => asstSetStep("slice");
   document.getElementById("as-pose-next").onclick = () => asstSetStep("render");
   const note = document.getElementById("as-pose-note");
+  asstSliceStatus(document.getElementById("as-slice-line"));
   try {
     const url = await asstSendToJointlab();
     if (!note.isConnected) return;
@@ -48,4 +49,21 @@ async function asstPosedScenes(list) {
     });
   } catch (e) { list.textContent = e.message; }
   setTimeout(() => asstPosedScenes(list), 4000);
+}
+
+/* The slice runs while the person poses, so its progress is one line at the top of the Pose and Render steps. */
+async function asstSliceStatus(line) {
+  if (!line.isConnected || !asst.slice || asst.slice.product !== asst.product?.id) return;
+  let again = true;
+  try {
+    const job = await api(`/api/slicing/jobs/${asst.slice.job}`);
+    again = !["completed", "failed", "cancelled"].includes(job.status);
+    if (job.status === "completed") {
+      line.innerHTML = `<span class="tag ok">Sliced</span> ${job.print_time_seconds ? `Print time ${esc(fmtDuration(job.print_time_seconds))}.` : ""} ${job.filament_grams ? `Filament ${Number(job.filament_grams).toFixed(1)} g.` : ""}`;
+    } else if (again) line.textContent = `Slicing in the background… (${job.status})`;
+    else line.innerHTML = `<span class="tag bad">Slice ${esc(job.status)}</span> ${esc(job.error || "")} <button class="ghost" data-reslice>Back to Slice</button>`;
+    const back = line.querySelector("[data-reslice]");
+    if (back) back.onclick = () => asstSetStep("slice");
+  } catch (e) { line.textContent = e.message; }
+  if (again) setTimeout(() => asstSliceStatus(line), 1500);
 }

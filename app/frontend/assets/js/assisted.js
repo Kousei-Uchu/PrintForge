@@ -314,42 +314,18 @@ async function asstRunSlice() {
   if (msg) msg.textContent = "Starting slice...";
   try {
     const job = await api(`/api/assisted/products/${asst.product.id}/slice`, { method: "POST", body: { slicer: "auto", printer_id: printerId, machine_profile_id: null, process_profile_id: null, reference_variant_id: null, exclude_object_ids: [] } });
-    if (msg) msg.textContent = "Slicing...";
-    asstPollSliceJob(job.id);
+    asst.slice = { job: job.id, product: asst.product.id };
+    asstSetStep("pose");                             // no waiting: progress shows there
   } catch (e) {
     if (msg) msg.innerHTML = `<span class="tag bad">${esc(e.message)}</span>`;
   }
-}
-
-async function asstPollSliceJob(jobId) {
-  clearTimeout(_asstSlicePoll);
-  const msg = document.getElementById("as-slice-msg");
-  const result = document.getElementById("as-slice-result");
-  try {
-    const j = await api(`/api/slicing/jobs/${jobId}`);
-    if (j.status === "completed") {
-      if (msg) msg.innerHTML = '<span class="tag ok">Slice complete</span>';
-      if (result) result.innerHTML = `<div class="banner ok"><b>Done.</b> ${j.print_time_seconds ? `Print time: ${fmtDuration(j.print_time_seconds)}. ` : ""}${j.filament_grams ? `Filament: ${Number(j.filament_grams).toFixed(1)} g.` : ""}</div>
-        <div class="as-actions" style="margin-top:10px"><button class="primary" id="as-to-done">Next</button></div>`;
-      const n = document.getElementById("as-to-done"); if (n) n.onclick = () => asstSetStep("pose");
-      return;
-    } else if (j.status === "failed" || j.status === "cancelled") {
-      if (msg) msg.innerHTML = `<span class="tag bad">${esc(j.error || j.status)}</span>`;
-      return;
-    } else {
-      if (msg) msg.textContent = `Slicing... (${j.status})`;
-    }
-  } catch (e) {
-    if (msg) msg.innerHTML = `<span class="tag bad">${esc(e.message)}</span>`;
-    return;
-  }
-  _asstSlicePoll = setTimeout(() => asstPollSliceJob(jobId), 1500);
 }
 
 async function asstStepRender() {
   const box = document.getElementById("as-step");
   box.innerHTML = `<div class="as-chosen"><div><div class="muted">Product</div><b>${esc(asst.product.title)}</b></div><span class="spacer"></span><button class="ghost" id="as-back">Back</button></div>
     <h2>Render</h2>
+    <p class="muted" id="as-slice-line" role="status"></p>
     <div id="as-scenes"></div>
     <h3>Or build the scene in Blender yourself</h3>
     <p class="muted">Build/open the render scene in Blender. Set the camera and lighting, then render. Posing is done in Pose &amp; render.</p>
@@ -358,6 +334,7 @@ async function asstStepRender() {
     <div class="as-actions" style="margin-top:14px"><button class="primary" id="as-render-done">Done</button></div>`;
   document.getElementById("as-back").onclick = () => asstSetStep("pose");
   asstPosedScenes(document.getElementById("as-scenes"));
+  asstSliceStatus(document.getElementById("as-slice-line"));
   document.getElementById("as-render-done").onclick = () => asstSetStep("done");
   document.getElementById("as-render-open").onclick = async () => {
     const m = document.getElementById("as-render-msg"); if (m) m.textContent = "Opening in Blender...";
