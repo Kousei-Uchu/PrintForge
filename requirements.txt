@@ -8,6 +8,7 @@ pyyaml>=6.0
 numpy>=1.26
 Pillow>=10.0           # reads store colour swatch pictures (catalogue suggestions, D73)
 scipy>=1.11
+mss>=9.0                # screen pictures for the headset (PC screen page)
 jointlab @ git+https://github.com/Kousei-Uchu/JointLab@master   # the built-in posing view; Forge starts it itself
 pytest>=8.0
 

@@ -1,11 +1,9 @@
 """The desktop programs Forge needs, whether they are here, and installing one when the person asks."""
 from __future__ import annotations
 
-import os
 import shutil
 import subprocess
 import sys
-from pathlib import Path
 from typing import Any
 
 from app.core.config import AppConfig
@@ -20,8 +18,8 @@ APPS: dict[str, dict[str, Any]] = {
                    "winget": "SoftFever.OrcaSlicer", "brew": "orcaslicer", "url": "https://github.com/SoftFever/OrcaSlicer/releases"},
     "bambu_studio": {"name": "Bambu Studio", "why": "slicing (this or OrcaSlicer)", "minimum": None, "maximum": None, "required": True,
                      "winget": "Bambulab.Bambustudio", "brew": "bambu-studio", "url": "https://bambulab.com/en/download/studio"},
-    "obs": {"name": "OBS Studio", "why": "casting; no Forge feature uses it yet", "minimum": None, "maximum": None, "required": False,
-            "winget": "OBSProject.OBSStudio", "brew": "obs", "url": "https://obsproject.com/download"},
+    "adb": {"name": "Android Platform Tools", "why": "showing this PC's screen on a Quest over USB", "minimum": None, "maximum": None, "required": False,
+            "winget": "Google.PlatformTools", "brew": "android-platform-tools", "url": "https://developer.android.com/tools/releases/platform-tools"},
 }
 _installs: dict[str, subprocess.Popen[bytes]] = {}
 
@@ -42,11 +40,6 @@ def _blender(cfg: AppConfig) -> tuple[bool, str | None]:
         return True, None
 
 
-def _obs() -> bool:
-    places = [Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "obs-studio/bin/64bit/obs64.exe", Path("/Applications/OBS.app")]
-    return bool(shutil.which("obs")) or any(p.exists() for p in places)
-
-
 def _command(app: dict[str, Any]) -> list[str] | None:
     if sys.platform == "win32" and shutil.which("winget"):
         return ["winget", "install", "-e", "--id", app["winget"]]
@@ -59,7 +52,7 @@ def status(cfg: AppConfig) -> dict[str, Any]:
     slicers = detect_slicers(cfg)
     have = {key: (bool(slicers.get(key, {}).get("found")), None) for key in ("orcaslicer", "bambu_studio")}
     have["blender"] = _blender(cfg)
-    have["obs"] = (_obs(), None)
+    have["adb"] = (bool(shutil.which("adb")), None)
     rows = []
     for key, app in APPS.items():
         found, version = have[key]

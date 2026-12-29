@@ -2,9 +2,10 @@
 /* Pose & render. JointLab runs inside Forge. "#jointlab" has everything on one page; "/pose", "/view" and "/renders" are the
    separate pages for a second window or screen. Also: the prompt for desktop programs Forge needs and cannot find. */
 
-const JL_VIEWS = [["", "Everything"], ["pose", "Posing"], ["view", "Live preview"], ["renders", "Renders"]];
+const JL_VIEWS = [["", "Everything"], ["pose", "Posing"], ["view", "Live preview"], ["renders", "Renders"], ["cast", "PC screen"]];
 
 async function renderJointlab(view, arg) {
+  if (arg === "cast") return renderCast(view);
   const has = (part) => !arg || arg === part;
   view.innerHTML = `<p>${JL_VIEWS.map(([id, t]) => `<a href="#jointlab${id ? "/" + id : ""}">${t}</a>`).join(" · ")}
       ${arg ? "" : '· <button id="jl-pose-win">Posing in own window</button> <button id="jl-view-win">Preview in own window</button>'}</p>
