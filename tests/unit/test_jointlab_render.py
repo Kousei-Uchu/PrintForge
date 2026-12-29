@@ -32,3 +32,16 @@ def test_save_refuses_wrong_files(tmp_path, scene, glb):
 def test_image_refuses_other_paths(tmp_path):
     with pytest.raises(NotFoundError):
         jointlab_render.image(SimpleNamespace(data_dir=tmp_path), "../..")
+
+
+def test_a_second_render_waits_its_turn(tmp_path, monkeypatch):
+    ran = []
+    monkeypatch.setattr(jointlab_render.builder, "blender_exe", lambda cfg: "blender")
+    monkeypatch.setattr(jointlab_render.builder, "run_blender",
+                        lambda exe, spec, *a, **k: (ran.append(spec), (spec.parent / "render.png").write_bytes(b"png")))
+    cfg = SimpleNamespace(data_dir=tmp_path)
+    for name in ("red", "blue"):
+        jointlab_render.start(cfg, _scene(), base64.b64encode(GLB).decode(), 8, name)
+    jointlab_render._queue.join()
+    assert len(ran) == 2
+    assert {r["state"] for r in jointlab_render.listing(cfg)} == {"done"}

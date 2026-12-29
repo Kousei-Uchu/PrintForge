@@ -1,10 +1,11 @@
-"""Render an uploaded JointLab scene (scene.json + model.glb) in the background, one at a time."""
+"""Render uploaded JointLab scenes (scene.json + model.glb) in the background, one at a time, in the order asked."""
 from __future__ import annotations
 
 import base64
 import binascii
 import hashlib
 import json
+import queue
 import re
 import threading
 import uuid
@@ -17,7 +18,10 @@ from app.services.render import builder
 
 SCRIPT = Path(__file__).parent / "blender_scripts" / "jointlab_scene.py"
 MAX_MODEL = 200 * 1024 * 1024
-_busy = threading.Lock()
+_queue: queue.Queue = queue.Queue()
+_pending: dict[str, str] = {}            # render id -> name, for everything queued or rendering
+_lock = threading.Lock()
+_worker: threading.Thread | None = None
 
 
 def _root(cfg: AppConfig) -> Path:
@@ -53,6 +57,7 @@ def save(cfg: AppConfig, scene_text: str, glb_base64: str) -> Path:
 
 def _run(exe: str, folder: Path, samples: int, name: str) -> None:
     try:
+        _write(folder, state="rendering", name=name)
         spec = folder / "render.spec.json"
         spec.write_text(json.dumps({"folder": str(folder), "out": str(folder / "render.png"), "samples": samples}), encoding="utf-8")
         builder.run_blender(exe, spec, folder / "blender.log", timeout=1800, script=SCRIPT)
@@ -61,21 +66,34 @@ def _run(exe: str, folder: Path, samples: int, name: str) -> None:
         _write(folder, state="done", name=name)
     except Exception as exc:                          # the page shows the reason
         _write(folder, state="failed", name=name, error=str(exc))
-    finally:
-        _busy.release()
+
+
+def _work() -> None:
+    while True:
+        exe, folder, samples, name = _queue.get()
+        try:
+            _run(exe, folder, samples, name)
+        finally:
+            with _lock:
+                _pending.pop(folder.name, None)
+            _queue.task_done()
 
 
 def start(cfg: AppConfig, scene_text: str, glb_base64: str, samples: int, name: str) -> str:
+    """Queue a render and return its id. Asking again for a picture that is still waiting does not add a second one."""
+    global _worker
     exe = builder.blender_exe(cfg)
-    if not _busy.acquire(blocking=False):
-        raise InvalidOperationError("a JointLab render is already running; wait for it to finish")
-    try:
+    with _lock:
+        waiting = next((i for i, n in _pending.items() if n == name), None)
+        if waiting:
+            return waiting
         folder = save(cfg, scene_text, glb_base64)
-        _write(folder, state="rendering", name=name)
-        threading.Thread(target=_run, args=(exe, folder, samples, name), daemon=True).start()
-    except BaseException:
-        _busy.release()
-        raise
+        _write(folder, state="queued", name=name)
+        _pending[folder.name] = name
+        _queue.put((exe, folder, samples, name))
+        if _worker is None:
+            _worker = threading.Thread(target=_work, daemon=True)
+            _worker.start()
     return folder.name
 
 
@@ -83,9 +101,9 @@ def listing(cfg: AppConfig) -> list[dict[str, Any]]:
     """Newest first. A render cut off by a restart shows as failed."""
     found = sorted(_root(cfg).glob("*/status.json"), key=lambda f: (f.parent / "scene.json").stat().st_mtime, reverse=True)
     out = []
-    for f in found[:30]:
+    for f in found[:200]:
         status = json.loads(f.read_text(encoding="utf-8") or "{}")
-        if status.get("state") == "rendering" and not _busy.locked():
+        if status.get("state") in ("queued", "rendering") and f.parent.name not in _pending:
             status.update(state="failed", error="Forge stopped during this render")
         out.append({"id": f.parent.name, **status})
     return out

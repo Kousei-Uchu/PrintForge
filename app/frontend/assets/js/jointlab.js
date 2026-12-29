@@ -52,7 +52,7 @@ async function renderJointlab(view, arg) {
         await refresh();
       } catch (e) { fail(e); if (/blender/i.test(e.message)) showRequiredApps(true); }
     });
-    waiting = rows.some((r) => r.state === "rendering");
+    waiting = rows.some((r) => r.state === "rendering" || r.state === "queued");
   };
   // exports happen inside the posing view, so look again every few seconds while this page is open
   const poll = () => { if (note.isConnected) refresh().catch(fail).finally(() => setTimeout(poll, waiting ? 2000 : 5000)); };

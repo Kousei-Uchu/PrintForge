@@ -2,13 +2,22 @@
 
 JointLab is told the file is called forge-p<product id>.3mf, and it writes that name into every scene it exports,
 so no separate record of which scene belongs to which product is needed.
+
+Every exported scene is collected into one pose file per product, data/jointlab/poses/forge-p<id>.pose: a zip
+with poses.json (the list), poses/<name>.json (the scene: camera, lights, transforms) and models/<sha256>.glb.
+It is what renders are made from, so a pose stays even if JointLab's own export folder is cleared.
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import os
+import shutil
 import tempfile
+import threading
 import time
 import urllib.request
+import zipfile
 from pathlib import Path
 
 from sqlalchemy.orm import Session
@@ -50,16 +59,77 @@ def send(s: Session, cfg: AppConfig, registry: FormatRegistry, product_id: int, 
         raise InvalidOperationError(f"JointLab did not accept the file: {exc}") from exc
 
 
+_lock = threading.Lock()
+
+
+def pose_file(cfg: AppConfig, product_id: int) -> Path:
+    return jointlab.home(cfg) / "poses" / f"forge-p{product_id}.pose"
+
+
+def _load(path: Path) -> tuple[list[dict], dict[str, bytes]]:
+    if not path.is_file():
+        return [], {}
+    with zipfile.ZipFile(path) as z:
+        files = {n: z.read(n) for n in z.namelist()}
+    return json.loads(files.pop("poses.json"))["poses"], files
+
+
+def _store(path: Path, product_id: int, poses: list[dict], files: dict[str, bytes]) -> None:
+    keep = {f"poses/{p['name']}.json" for p in poses} | {f"models/{p['model']}.glb" for p in poses}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(".tmp")
+    with zipfile.ZipFile(temp, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("poses.json", json.dumps({"format": "jointlab-poses", "version": 1, "product": product_id, "poses": poses}))
+        for name in sorted(keep):
+            z.writestr(name, files[name])
+    os.replace(temp, path)
+
+
 def scenes(cfg: AppConfig, product_id: int) -> list[str]:
-    """Folder names of this product's exported scenes, newest first."""
-    found = []
-    for file in (jointlab.home(cfg) / "scenes").glob("*/scene.json"):
-        try:
-            if json.loads(file.read_text(encoding="utf-8"))["model"]["source"] == _name(product_id):
-                found.append(file)
-        except (OSError, ValueError, KeyError, TypeError):
-            continue                                     # half written or not ours
-    return [f.parent.name for f in sorted(found, key=lambda f: f.stat().st_mtime, reverse=True)]
+    """This product's poses, newest first, after adding any newly exported ones to its pose file."""
+    with _lock:
+        path = pose_file(cfg, product_id)
+        poses, files = _load(path)
+        have, added = {p["name"] for p in poses}, False
+        for file in (jointlab.home(cfg) / "scenes").glob("*/scene.json"):
+            name = file.parent.name
+            if name in have:
+                continue
+            try:
+                text = file.read_bytes()
+                model = json.loads(text)["model"]
+                if model["source"] != _name(product_id):
+                    continue
+                glb = (file.parent / "model.glb").read_bytes()
+                if hashlib.sha256(glb).hexdigest() != model["sha256"]:
+                    continue                                 # still being written
+            except (OSError, ValueError, KeyError, TypeError):
+                continue                                     # half written or not ours
+            poses.append({"name": name, "added": file.stat().st_mtime, "model": model["sha256"]})
+            files[f"poses/{name}.json"], files[f"models/{model['sha256']}.glb"] = text, glb
+            added = True
+        if added:
+            _store(path, product_id, poses, files)
+        return [p["name"] for p in sorted(poses, key=lambda p: p["added"], reverse=True)]
+
+
+def read_pose(cfg: AppConfig, product_id: int, name: str) -> tuple[dict, bytes]:
+    if name not in scenes(cfg, product_id):
+        raise NotFoundError("that pose does not exist for this product")
+    with _lock:
+        poses, files = _load(pose_file(cfg, product_id))
+    pose = next(p for p in poses if p["name"] == name)
+    return json.loads(files[f"poses/{name}.json"]), files[f"models/{pose['model']}.glb"]
+
+
+def remove_pose(cfg: AppConfig, product_id: int, name: str) -> None:
+    if name not in scenes(cfg, product_id):                  # also keeps the name inside the scenes folder
+        raise NotFoundError("that pose does not exist for this product")
+    with _lock:
+        path = pose_file(cfg, product_id)
+        poses, files = _load(path)
+        shutil.rmtree(jointlab.home(cfg) / "scenes" / name, ignore_errors=True)
+        _store(path, product_id, [p for p in poses if p["name"] != name], files)
 
 
 def variant_colours(model: dict) -> tuple[list[tuple[str, list[list[str]]]], list[str]]:

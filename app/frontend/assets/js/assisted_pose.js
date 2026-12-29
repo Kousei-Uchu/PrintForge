@@ -46,10 +46,24 @@ async function asstPosedScenes(list) {
     const [scenes, renders] = await Promise.all([api(`/api/assisted/products/${asst.product.id}/jointlab/scenes`), api("/api/jointlab/renders")]);
     list.innerHTML = scenes.map((name, i) => {
       const r = latestPerVariant(renders, name);
-      return `<div class="card"><b>Picture ${scenes.length - i}</b>
-        <button data-render="${esc(name)}" data-samples="32">Preview one</button> <button data-render="${esc(name)}" data-samples="128">Render every variant</button>
+      return `<div class="card"><b>Pose ${scenes.length - i}</b>
+        <button data-render="${esc(name)}" data-samples="32">Preview one</button> <button data-render="${esc(name)}" data-samples="128">Render every variant</button> <button class="ghost" data-remove="${esc(name)}">Remove pose</button>
         ${r.map((x) => `<p><b>${esc(x.name.split("|")[1] || "")}</b> <span class="muted">${esc(x.error || (x.state === "done" ? "" : x.state || ""))}</span></p>` + (x.state === "done" ? `<img src="/api/jointlab/renders/${esc(x.id)}/image" alt="${esc(x.name.split("|")[1] || "render")}" style="display:block;max-width:100%">` : "")).join("")}</div>`;
-    }).join("") || '<p class="muted">No scenes yet. Go back to Pose and press Export scene.</p>';
+    }).join("") || '<p class="muted">No poses yet. Go back to Pose and press Export scene.</p>';
+    if (scenes.length) list.insertAdjacentHTML("afterbegin", `<p><button class="primary" data-all>Render all ${scenes.length} pose(s), every variant</button>
+      <a href="/api/assisted/products/${asst.product.id}/jointlab/pose-file" download>Download pose file</a></p>`);
+    const all = list.querySelector("[data-all]");
+    if (all) all.onclick = async () => {
+      try { await api(`/api/assisted/products/${asst.product.id}/jointlab/render-all`, { method: "POST", body: { samples: 128 } }); }
+      catch (e) { all.insertAdjacentHTML("afterend", ` <span class="tag bad">${esc(e.message)}</span>`); }
+    };
+    list.querySelectorAll("[data-remove]").forEach((b) => b.onclick = async () => {
+      if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Press again to remove"; return; }
+      try {
+        await api(`/api/assisted/products/${asst.product.id}/jointlab/scenes/${encodeURIComponent(b.dataset.remove)}`, { method: "DELETE" });
+        b.closest(".card").remove();
+      } catch (e) { b.insertAdjacentHTML("afterend", ` <span class="tag bad">${esc(e.message)}</span>`); }
+    });
     list.querySelectorAll("[data-render]").forEach((b) => b.onclick = async () => {
       try {
         const out = await api(`/api/assisted/products/${asst.product.id}/jointlab/scenes/${encodeURIComponent(b.dataset.render)}/render`,

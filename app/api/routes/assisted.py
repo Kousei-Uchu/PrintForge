@@ -549,19 +549,43 @@ class PictureIn(BaseModel):
     preview: bool = False          # only the first variant, to check the pose
 
 
+def _render(db: Session, cfg: AppConfig, product_id: int, names: list[str], body: PictureIn) -> dict[str, Any]:
+    variants, warnings = jointlab_product.variant_colours(svc.model_dict(db, product_id))
+    for name in names:
+        scene, glb = jointlab_product.read_pose(cfg, product_id, name)
+        for title, swaps in variants[:1] if body.preview else variants:
+            jointlab_render.start(cfg, json.dumps(scene | {"recolour": swaps}), base64.b64encode(glb).decode(), body.samples,
+                                  f"{name}|{title}"[:200])
+    record_audit(db, actor_type="user", action="jointlab.render", resource_type="product", resource_id=product_id,
+                 operation={"poses": names, "variants": len(variants), "preview": body.preview})
+    db.commit()
+    return {"warnings": warnings}
+
+
 @router.post("/api/assisted/products/{product_id}/jointlab/scenes/{name}/render", status_code=202)
 def render_variants(product_id: int, name: str, body: PictureIn, db: Session = Depends(get_db),
                     cfg: AppConfig = Depends(get_config)) -> dict[str, Any]:
     """One picture of this pose for every variant, each in its own filament colours. Blender runs one at a time."""
-    if name not in jointlab_product.scenes(cfg, product_id):          # also keeps the name inside the scenes folder
-        raise NotFoundError("that scene does not exist for this product")
-    folder = jointlab.home(cfg) / "scenes" / name
-    scene = json.loads((folder / "scene.json").read_text(encoding="utf-8"))
-    glb = base64.b64encode((folder / "model.glb").read_bytes()).decode()
-    variants, warnings = jointlab_product.variant_colours(svc.model_dict(db, product_id))
-    for title, swaps in variants[:1] if body.preview else variants:
-        jointlab_render.start(cfg, json.dumps(scene | {"recolour": swaps}), glb, body.samples, f"{name}|{title}"[:200])
-    record_audit(db, actor_type="user", action="jointlab.render", resource_type="product", resource_id=product_id,
-                 operation={"scene": name, "variants": len(variants), "preview": body.preview})
-    db.commit()
-    return {"warnings": warnings}
+    return _render(db, cfg, product_id, [name], body)
+
+
+@router.post("/api/assisted/products/{product_id}/jointlab/render-all", status_code=202)
+def render_all(product_id: int, body: PictureIn, db: Session = Depends(get_db),
+               cfg: AppConfig = Depends(get_config)) -> dict[str, Any]:
+    """Every pose in the product's pose file, for every variant."""
+    return _render(db, cfg, product_id, jointlab_product.scenes(cfg, product_id)[::-1], body)
+
+
+@router.delete("/api/assisted/products/{product_id}/jointlab/scenes/{name}")
+def remove_pose(product_id: int, name: str, cfg: AppConfig = Depends(get_config)) -> dict[str, bool]:
+    jointlab_product.remove_pose(cfg, product_id, name)
+    return {"ok": True}
+
+
+@router.get("/api/assisted/products/{product_id}/jointlab/pose-file")
+def download_pose_file(product_id: int, cfg: AppConfig = Depends(get_config)) -> FileResponse:
+    jointlab_product.scenes(cfg, product_id)
+    path = jointlab_product.pose_file(cfg, product_id)
+    if not path.is_file():
+        raise NotFoundError("this product has no poses yet")
+    return FileResponse(path, filename=path.name, media_type="application/zip")
