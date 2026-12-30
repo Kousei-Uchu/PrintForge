@@ -14,16 +14,16 @@ async function asstSizes(box, id) {
   const panel = document.createElement("div");
   box.appendChild(panel);
   panel.innerHTML = `<h3>Size pictures</h3><p><button data-go>Make size pictures</button> <label><input type="checkbox" data-uncurl checked> Uncurl jointed models</label> <span class="muted" role="status"></span></p>
-    <p data-own hidden><button data-take>Use the pose shown</button> <span class="muted">or pose the model first, untick Uncurl, then press this.</span></p><div data-frame></div><div data-out></div>`;
+    <p class="muted">To measure a print in your own pose, press its <b>Choose pose</b> button, pose it, then press <b>Use the pose shown</b>. Forge remembers it.</p><div data-own></div><div data-frame></div><div data-out></div>`;
   const q = (s) => panel.querySelector(s), note = q("[role=status]");
-  const ask = (frame, uncurl) => new Promise((resolve, reject) => {
+  const ask = (frame, uncurl, pose = null) => new Promise((resolve, reject) => {
     const asked = String(Math.random());
     const heard = (e) => { if (e.source === frame.contentWindow && e.data?.type === "size" && e.data.asked === asked) done(resolve, e.data); };
     const done = (how, value) => { clearInterval(timer); removeEventListener("message", heard); how(value); };
     addEventListener("message", heard);
     const timer = setInterval(() => {
       if (!frame.isConnected) return done(reject, new Error("stopped"));
-      frame.contentWindow.postMessage({ type: "size-request", asked, uncurl }, new URL(frame.src).origin);
+      frame.contentWindow.postMessage({ type: "size-request", asked, uncurl, pose }, new URL(frame.src).origin);
     }, 1500);
   });
   const open = async (asset, plate) => {
@@ -31,31 +31,66 @@ async function asstSizes(box, id) {
     q("[data-frame]").innerHTML = `<iframe allow="xr-spatial-tracking" style="width:100%;height:520px;border:0" src="${esc(url)}"></iframe>`;
     return q("iframe");
   };
-  q("[data-go]").onclick = async (event) => {
-    event.target.disabled = true;
+  const listPrints = async () => {
+    const [{ model }, rows] = await Promise.all([api(`/api/products/${id}/model`), api(`/api/variant-sources/${id}`)]);
+    const prints = new Map();                        // one look at each file and plate, whichever variants share it
+    (rows.length ? rows : [{ title: "Product" }]).forEach((r) => {
+      const asset = r.asset_id || model?.asset?.asset_id, plate = r.asset_id ? r.plate : 0;
+      if (!asset) return;
+      const key = `${asset}:${plate}`;
+      if (!prints.has(key)) prints.set(key, { key, asset, plate, titles: [] });
+      prints.get(key).titles.push(r.title);
+    });
+    if (!prints.size) throw new Error("this product has no file");
+    return [...prints.values()];
+  };
+  const make = async () => {
+    q("[data-go]").disabled = true;
     try {
-      const [{ model }, rows] = await Promise.all([api(`/api/products/${id}/model`), api(`/api/variant-sources/${id}`)]);
-      const prints = new Map();                      // one look at each file and plate, whichever variants share it
-      (rows.length ? rows : [{ title: "Product" }]).forEach((r) => {
-        const asset = r.asset_id || model?.asset?.asset_id, plate = r.asset_id ? r.plate : 0;
-        if (!asset) return;
-        const key = `${asset}:${plate}`;
-        if (!prints.has(key)) prints.set(key, { asset, plate, titles: [] });
-        prints.get(key).titles.push(r.title);
-      });
-      if (!prints.size) throw new Error("this product has no file");
-      const measured = [];
-      for (const [i, p] of [...prints.values()].entries()) {
-        note.textContent = `${i + 1} of ${prints.size}: ${p.titles.join(", ")}`;
-        const frame = await open(p.asset, p.plate);
-        measured.push({ ...(await ask(frame, q("[data-uncurl]").checked)), titles: p.titles });
+      const prints = await listPrints(), saved = await api(`/api/size-poses/${id}`);
+      const measured = [], stale = [];
+      for (const [i, p] of prints.entries()) {
+        note.textContent = `${i + 1} of ${prints.length}: ${p.titles.join(", ")}`;
+        const frame = await open(p.asset, p.plate), kept = saved[p.key];
+        const got = await ask(frame, kept ? kept.uncurl : q("[data-uncurl]").checked, kept?.bodies);
+        if (got.stale) stale.push(p.titles.join(", "));
+        measured.push({ ...got, titles: p.titles });
       }
       await show(sizeGroups(measured));
-      q("[data-own]").hidden = prints.size !== 1;
-      q("[data-take]").onclick = async () => show([{ ...(await ask(q("iframe"), q("[data-uncurl]").checked)), titles: measured[0].titles }]);
+      if (stale.length) note.textContent += ` The saved pose no longer fits ${stale.join("; ")}, so choose it again.`;
+      offer(prints, saved);
     } catch (e) { note.textContent = e.message; }
-    event.target.disabled = false;
+    q("[data-go]").disabled = false;
   };
+  const offer = (prints, saved) => {
+    const own = q("[data-own]");
+    own.innerHTML = prints.map((p, i) => `<p>${esc(p.titles.join(", "))} <button data-choose="${i}">Choose pose</button>${saved[p.key]
+      ? ` <span class="muted">own pose saved</span> <button data-forget="${i}">Forget it</button>` : ""}</p>`).join("") + `<p><button data-take hidden>Use the pose shown</button></p>`;
+    const take = own.querySelector("[data-take]");
+    const keep = (p, pose) => api(`/api/size-poses/${id}/${p.asset}/${p.plate}`, { method: "PUT", body: { pose } });
+    const failed = (e) => { note.textContent = e.message; };
+    own.querySelectorAll("[data-choose]").forEach((b) => b.onclick = async () => {
+      const p = prints[b.dataset.choose];
+      take.hidden = true;
+      try {
+        const frame = await open(p.asset, p.plate), kept = saved[p.key];
+        note.textContent = `Pose ${p.titles.join(", ")}, then press Use the pose shown.`;
+        take.hidden = false;
+        take.onclick = async () => {
+          try {
+            const uncurl = q("[data-uncurl]").checked;
+            const got = await ask(frame, uncurl);
+            if (!got.pose) throw new Error("update JointLab to save poses");
+            await keep(p, { uncurl, bodies: got.pose });
+            await make();
+          } catch (e) { failed(e); }
+        };
+        if (kept) note.textContent += " The pose shown is not the saved one; press Forget it to go back to automatic.";
+      } catch (e) { failed(e); }
+    });
+    own.querySelectorAll("[data-forget]").forEach((b) => b.onclick = () => keep(prints[b.dataset.forget], null).then(make).catch(failed));
+  };
+  q("[data-go]").onclick = make;
   async function show(groups) {
     await api(`/api/sizes/${id}`, { method: "PUT", body: { pictures: groups.map((g) => g.png) } });
     note.textContent = groups.length === 1 ? "One size, one picture." : `${groups.length} sizes.`;
