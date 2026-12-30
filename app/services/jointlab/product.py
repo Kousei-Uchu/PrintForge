@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import tempfile
 import threading
@@ -30,12 +31,33 @@ from app.services.asset_indexer.formats import FormatRegistry
 from app.services.assisted.project import _copy
 
 
-def _name(product_id: int) -> str:
-    return f"forge-p{product_id}.3mf"
+def _name(product_id: int, print_key: str = "") -> str:
+    return f"forge-p{product_id}{'-' + print_key if print_key else ''}.3mf"
+
+
+SOURCE = r"forge-p(\d+)(?:-(a\d+-n\d+))?\.3mf"     # product id, and which print when it is not the product's own
+
+
+def print_key(source: dict | None, product_asset: int | None) -> str:
+    """"" for the product's own print, else which file and plate a variant is printed from."""
+    if not source or (source["asset_id"] == product_asset and not source["plate"]):
+        return ""
+    return f"a{source['asset_id']}-n{source['plate']}"
+
+
+def prints(variants: list[dict], sources: dict[str, dict], product_asset: int | None) -> list[dict]:
+    """Each distinct file or plate that gets posed once, with the variants printed from it."""
+    out: dict[str, dict] = {}
+    for v in variants or [{"id": None, "title": ""}]:
+        source = sources.get(str(v["id"]))
+        key = print_key(source, product_asset)
+        asset, plate = (source["asset_id"], source["plate"]) if key else (product_asset, 0)
+        out.setdefault(key, {"key": key, "asset_id": asset, "plate": plate, "titles": []})["titles"].append(v["title"])
+    return [p for p in out.values() if p["asset_id"]]
 
 
 def send(s: Session, cfg: AppConfig, registry: FormatRegistry, product_id: int, asset_id: int,
-         forge_port: int | None = None) -> str:
+         forge_port: int | None = None, print_key: str = "", plate: int = 0) -> str:
     """Upload the file so JointLab starts solving it, and return the posing page's address."""
     asset = s.get(Asset, asset_id)
     if asset is None or (asset.extension or "").lower() != ".3mf":
@@ -53,7 +75,7 @@ def send(s: Session, cfg: AppConfig, registry: FormatRegistry, product_id: int, 
         body = _copy(cfg, registry, asset, Path(tmp) / "a").read_bytes()
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))       # never proxy localhost
     try:
-        with opener.open(urllib.request.Request(f"{app['url']}api/models?show=1&name={_name(product_id)}&forge={forge_port or ''}", data=body,
+        with opener.open(urllib.request.Request(f"{app['url']}api/models?show=1&name={_name(product_id, print_key)}&forge={forge_port or ''}{f'&pick=p{plate}' if plate else ''}", data=body,
                                                 method="POST"), timeout=120) as reply:
             return f"{app['url']}?id={json.load(reply)['id']}"
     except (OSError, ValueError, KeyError) as exc:
@@ -99,19 +121,29 @@ def scenes(cfg: AppConfig, product_id: int) -> list[str]:
             try:
                 text = file.read_bytes()
                 model = json.loads(text)["model"]
-                if model["source"] != _name(product_id):
+                source = re.fullmatch(SOURCE, model["source"])
+                if not source or int(source[1]) != product_id:
                     continue
                 glb = (file.parent / "model.glb").read_bytes()
                 if hashlib.sha256(glb).hexdigest() != model["sha256"]:
                     continue                                 # still being written
             except (OSError, ValueError, KeyError, TypeError):
                 continue                                     # half written or not ours
-            poses.append({"name": name, "added": file.stat().st_mtime, "model": model["sha256"]})
+            poses.append({"name": name, "added": file.stat().st_mtime, "model": model["sha256"],
+                          "print": source[2] or ""})
             files[f"poses/{name}.json"], files[f"models/{model['sha256']}.glb"] = text, glb
             added = True
         if added:
             _store(path, product_id, poses, files)
         return [p["name"] for p in sorted(poses, key=lambda p: p["added"], reverse=True)]
+
+
+def pose_prints(cfg: AppConfig, product_id: int) -> dict[str, str]:
+    """Which print each pose was made from."""
+    scenes(cfg, product_id)
+    with _lock:
+        poses, _ = _load(pose_file(cfg, product_id))
+    return {p["name"]: p.get("print", "") for p in poses}
 
 
 def read_pose(cfg: AppConfig, product_id: int, name: str) -> tuple[dict, bytes]:

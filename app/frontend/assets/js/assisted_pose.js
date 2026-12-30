@@ -3,10 +3,10 @@
 
 let asstSent = null;          // the last file sent: { key, url: promise }. Sending a file also shows it in every open viewer.
 
-function asstSendToJointlab() {
-  const product = asst.product.id, asset = asst.asset.asset_id, key = `${product}:${asset}`;
+function asstSendToJointlab(asset = asst.asset.asset_id, plate = 0) {
+  const product = asst.product.id, key = `${product}:${asset}:${plate}`;
   if (asstSent?.key !== key) {
-    const url = api(`/api/assisted/products/${product}/jointlab`, { method: "POST", body: { asset_id: asset } }).then((r) => r.url);
+    const url = api(`/api/assisted/products/${product}/jointlab`, { method: "POST", body: { asset_id: asset, plate } }).then((r) => r.url);
     const sent = asstSent = { key, url };
     url.catch(() => { if (asstSent === sent) asstSent = null; });     // a failure can be tried again
   }
@@ -16,7 +16,7 @@ function asstSendToJointlab() {
 async function asstStepPose() {
   const box = document.getElementById("as-step");
   box.innerHTML = `<div class="as-chosen"><div><div class="muted">Product</div><b>${esc(asst.product.title)}</b></div><span class="spacer"></span><button class="ghost" id="as-back">Back</button></div>
-    <h2>Pose and light</h2><p class="muted" id="as-slice-line" role="status"></p><p class="muted" id="as-pose-note">Sending the file to JointLab…</p>
+    <h2>Pose and light</h2><p class="muted" id="as-slice-line" role="status"></p><div id="as-prints"></div><p class="muted" id="as-pose-note">Sending the file to JointLab…</p>
     <iframe id="as-pose" title="Posing" allow="xr-spatial-tracking; fullscreen; camera" style="width:100%;height:75vh;border:0"></iframe>
     <p class="muted">Press <b>Export scene</b> once for each picture you want, then carry on.</p>
     <div class="as-actions"><button class="ghost" id="as-pose-skip">Skip posing for now</button><button class="primary" id="as-pose-next">Next</button></div>`;
@@ -25,11 +25,31 @@ async function asstStepPose() {
   document.getElementById("as-pose-next").onclick = () => asstSetStep("render");
   const note = document.getElementById("as-pose-note");
   asstSliceStatus(document.getElementById("as-slice-line"));
+  const frame = document.getElementById("as-pose");
+  let wanted = 0;                                   // only the latest choice may fill the frame
+  const open = async (print) => {
+    const turn = ++wanted;
+    note.textContent = "Sending the file to JointLab…";
+    try {
+      const url = await asstSendToJointlab(print?.asset_id, print?.plate);
+      if (!note.isConnected || turn !== wanted) return;
+      note.textContent = "";
+      frame.src = url;
+    } catch (e) { if (turn === wanted) note.textContent = e.message; }
+  };
   try {
-    const url = await asstSendToJointlab();
+    const prints = await api(`/api/assisted/products/${asst.product.id}/jointlab/prints`);
     if (!note.isConnected) return;
-    note.textContent = "";
-    document.getElementById("as-pose").src = url;
+    if (prints.length < 2) return open(prints[0]);
+    const list = document.getElementById("as-prints");
+    list.innerHTML = `<p>This product has ${prints.length} different prints. Pose each one:</p><p>${prints.map((p, i) =>
+      `<button class="ghost" data-print="${i}">${esc(p.titles.join(", "))}${p.plate ? ` (plate ${p.plate})` : ""}${p.poses.length ? ` ✓ ${p.poses.length}` : ""}</button>`).join(" ")}</p>`;
+    const choose = (i) => {
+      list.querySelectorAll("[data-print]").forEach((b) => b.classList.toggle("primary", Number(b.dataset.print) === i));
+      open(prints[i]);
+    };
+    list.querySelectorAll("[data-print]").forEach((b) => b.onclick = () => choose(Number(b.dataset.print)));
+    choose(Math.max(0, prints.findIndex((p) => !p.poses.length)));
   } catch (e) { note.textContent = e.message; }
 }
 
@@ -44,11 +64,13 @@ function latestPerVariant(renders, scene) {
 async function asstPosedScenes(list) {
   if (!list.isConnected) return;
   try {
-    const [scenes, renders] = await Promise.all([api(`/api/assisted/products/${asst.product.id}/jointlab/scenes`), api("/api/jointlab/renders")]);
+    const [scenes, renders, prints] = await Promise.all([api(`/api/assisted/products/${asst.product.id}/jointlab/scenes`), api("/api/jointlab/renders"),
+      api(`/api/assisted/products/${asst.product.id}/jointlab/prints`)]);
+    const made = (name) => prints.length > 1 ? esc(prints.find((p) => p.poses.includes(name))?.titles.join(", ") || "no variant") : "";
     list.innerHTML = scenes.map((name, i) => {
       const r = latestPerVariant(renders, name);
-      return `<div class="card"><b>Pose ${scenes.length - i}</b>
-        <button data-render="${esc(name)}" data-samples="32">Preview one</button> <button data-render="${esc(name)}" data-samples="128">Render every variant</button> <button class="ghost" data-remove="${esc(name)}">Remove pose</button>
+      return `<div class="card"><b>Pose ${scenes.length - i}</b> <span class="muted">${made(name)}</span>
+        <button data-render="${esc(name)}" data-samples="32">Preview one</button> <button data-render="${esc(name)}" data-samples="128">Render its variants</button> <button class="ghost" data-remove="${esc(name)}">Remove pose</button>
         ${r.map((x) => `<p><b>${esc(x.name.split("|")[1] || "")}</b> <span class="muted">${esc(x.error || (x.state === "done" ? "" : x.state || ""))}</span></p>` + (x.state === "done" ? `<img src="/api/jointlab/renders/${esc(x.id)}/image" alt="${esc(x.name.split("|")[1] || "render")}" style="display:block;max-width:100%">` : "")).join("")}</div>`;
     }).join("") || '<p class="muted">No poses yet. Go back to Pose and press Export scene.</p>';
     if (scenes.length) list.insertAdjacentHTML("afterbegin", `<p><button class="primary" data-all>Render all ${scenes.length} pose(s), every variant</button>

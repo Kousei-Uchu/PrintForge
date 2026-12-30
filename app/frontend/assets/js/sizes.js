@@ -26,8 +26,8 @@ async function asstSizes(box, id) {
       frame.contentWindow.postMessage({ type: "size-request", asked, uncurl }, new URL(frame.src).origin);
     }, 1500);
   });
-  const open = async (asset) => {
-    const { url } = await api(`/api/assisted/products/${id}/jointlab`, { method: "POST", body: { asset_id: asset } });
+  const open = async (asset, plate) => {
+    const { url } = await api(`/api/assisted/products/${id}/jointlab`, { method: "POST", body: { asset_id: asset, plate } });
     q("[data-frame]").innerHTML = `<iframe allow="xr-spatial-tracking" style="width:100%;height:520px;border:0" src="${esc(url)}"></iframe>`;
     return q("iframe");
   };
@@ -46,8 +46,8 @@ async function asstSizes(box, id) {
       if (!prints.size) throw new Error("this product has no file");
       const measured = [];
       for (const [i, p] of [...prints.values()].entries()) {
-        note.textContent = `${i + 1} of ${prints.size}: ${p.titles.join(", ")}${p.plate ? `. If JointLab asks, choose plate ${p.plate}` : ""}`;
-        const frame = await open(p.asset);
+        note.textContent = `${i + 1} of ${prints.size}: ${p.titles.join(", ")}`;
+        const frame = await open(p.asset, p.plate);
         measured.push({ ...(await ask(frame, q("[data-uncurl]").checked)), titles: p.titles });
       }
       await show(sizeGroups(measured));

@@ -28,6 +28,7 @@ from app.services.render import scene_io
 from app.services.assisted import service as svc
 from app.services.assisted import slicing as slice_svc
 from app.services import jointlab
+from app.api.routes import variant_sources
 from app.services.jointlab import product as jointlab_product
 from app.services.render import jointlab_render
 from app.services.slicing.service import job_dict, profile_dict
@@ -532,12 +533,29 @@ def delete_render_image(product_id: int, filename: str, db: Session = Depends(ge
 
 class PoseIn(BaseModel):
     asset_id: int
+    plate: int = Field(0, ge=0, le=100)
+
+
+def _product_prints(db: Session, cfg: AppConfig, product_id: int) -> tuple[dict, list[dict], int | None]:
+    model = svc.model_dict(db, product_id)
+    asset = (((model.get("model") or {}).get("asset")) or {}).get("asset_id")
+    return model, jointlab_product.prints(model.get("variants") or [], variant_sources.read(cfg), asset), asset
 
 
 @router.post("/api/assisted/products/{product_id}/jointlab")
 def send_to_jointlab(product_id: int, body: PoseIn, request: Request, db: Session = Depends(get_db), cfg: AppConfig = Depends(get_config),
                      reg: FormatRegistry = Depends(get_registry)) -> dict[str, str]:
-    return {"url": jointlab_product.send(db, cfg, reg, product_id, body.asset_id, request.url.port)}
+    _, _, own = _product_prints(db, cfg, product_id)
+    key = jointlab_product.print_key(body.model_dump(), own)
+    return {"url": jointlab_product.send(db, cfg, reg, product_id, body.asset_id, request.url.port, key, body.plate)}
+
+
+@router.get("/api/assisted/products/{product_id}/jointlab/prints")
+def jointlab_prints(product_id: int, db: Session = Depends(get_db), cfg: AppConfig = Depends(get_config)) -> list[dict]:
+    """What there is to pose: one entry for each file or plate, with its variants and poses."""
+    _, found, _ = _product_prints(db, cfg, product_id)
+    made = jointlab_product.pose_prints(cfg, product_id)
+    return [p | {"poses": [n for n, key in made.items() if key == p["key"]]} for p in found]
 
 
 @router.get("/api/assisted/products/{product_id}/jointlab/scenes")
@@ -550,15 +568,30 @@ class PictureIn(BaseModel):
     preview: bool = False          # only the first variant, to check the pose
 
 
+def _print_variants(db: Session, cfg: AppConfig, product_id: int) -> tuple[dict[str, list], list[str]]:
+    """For each print, the (title, colour swaps) of the variants made from it."""
+    model, _, own = _product_prints(db, cfg, product_id)
+    colours, warnings = jointlab_product.variant_colours(model)
+    sources, rows, out = variant_sources.read(cfg), model.get("variants") or [{"id": None}], {}
+    for row, colour in zip(rows, colours):
+        out.setdefault(jointlab_product.print_key(sources.get(str(row["id"])), own), []).append(colour)
+    return out, warnings
+
+
 def _render(db: Session, cfg: AppConfig, product_id: int, names: list[str], body: PictureIn) -> dict[str, Any]:
-    variants, warnings = jointlab_product.variant_colours(svc.model_dict(db, product_id))
+    by_print, warnings = _print_variants(db, cfg, product_id)
+    made, pictures = jointlab_product.pose_prints(cfg, product_id), 0
     for name in names:
         scene, glb = jointlab_product.read_pose(cfg, product_id, name)
+        variants = by_print.get(made.get(name, ""), [])
+        if not variants:
+            warnings.append("A pose was skipped: no variant is printed from the file or plate it was made with.")
         for title, swaps in variants[:1] if body.preview else variants:
             jointlab_render.start(cfg, json.dumps(scene | {"recolour": swaps}), base64.b64encode(glb).decode(), body.samples,
                                   f"{name}|{title}"[:200])
+            pictures += 1
     record_audit(db, actor_type="user", action="jointlab.render", resource_type="product", resource_id=product_id,
-                 operation={"poses": names, "variants": len(variants), "preview": body.preview})
+                 operation={"poses": names, "pictures": pictures, "preview": body.preview})
     db.commit()
     return {"warnings": warnings}
 
@@ -588,14 +621,16 @@ def preview_pose(body: PreviewSceneIn, db: Session = Depends(get_db), cfg: AppCo
     """A quick picture of the pose on screen in JointLab, in the colours picked there. The pose is not saved."""
     try:
         scene = json.loads(body.scene)
-        product_id = int(re.fullmatch(r"forge-p(\d+)\.3mf", scene["model"]["source"])[1])
+        source = re.fullmatch(jointlab_product.SOURCE, scene["model"]["source"])
+        product_id, key = int(source[1]), source[2] or ""
     except (ValueError, KeyError, TypeError) as exc:
         raise InvalidOperationError("this scene is not from one of Forge's products") from exc
-    variants, _ = jointlab_product.variant_colours(svc.model_dict(db, product_id))
+    by_print, _ = _print_variants(db, cfg, product_id)
+    variants = [v for found in by_print.values() for v in found]
     if body.variant == "":
         title, swaps = "file colours", []
     else:
-        found = variants[0] if body.variant is None else next((v for v in variants if v[0] == body.variant), None)
+        found = (by_print.get(key) or variants)[0] if body.variant is None else next((v for v in variants if v[0] == body.variant), None)
         if found is None:
             raise InvalidOperationError("that variant is no longer on this product; pick the colours again")
         title, swaps = found

@@ -1,6 +1,7 @@
 """Scenes are matched to a product by the file name JointLab was given."""
 import hashlib
 import json
+import re
 import shutil
 
 from app.services.jointlab import product
@@ -27,3 +28,11 @@ def test_each_variant_swaps_the_file_colours():
                                                              {"paint_filament": 2, "filament": None}]}]}
     assert product.variant_colours(model) == ([("Red", [["#ffffff", "#ff0000"]])], [])
     assert product.variant_colours({}) == ([("", [])], [])
+
+
+def test_each_file_or_plate_is_posed_once():
+    variants = [{"id": 1, "title": "Small"}, {"id": 2, "title": "Red small"}, {"id": 3, "title": "Keyring"}, {"id": 4, "title": "Large"}]
+    sources = {"3": {"asset_id": 9, "plate": 2}, "4": {"asset_id": 12, "plate": 0}, "2": {"asset_id": 9, "plate": 0}}
+    found = product.prints(variants, sources, 9)
+    assert [(p["key"], p["titles"]) for p in found] == [("", ["Small", "Red small"]), ("a9-n2", ["Keyring"]), ("a12-n0", ["Large"])]
+    assert re.fullmatch(product.SOURCE, "forge-p3-a9-n2.3mf").groups() == ("3", "a9-n2")
