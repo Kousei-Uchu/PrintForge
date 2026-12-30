@@ -18,7 +18,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app import __version__
 from app.api.routes import cast as cast_routes
-from app.api.routes import flow, weights
+from app.api.routes import flow, variant_sources, weights
 from app.api.routes import changes as changes_routes
 from app.api.routes import jointlab as jointlab_routes
 from app.services import jointlab, obscast
@@ -167,6 +167,7 @@ def create_app(config: AppConfig | None = None, registry: FormatRegistry | None 
     app.include_router(assisted.router)
     app.include_router(flow.router)
     app.include_router(weights.router)
+    app.include_router(variant_sources.router)
     app.include_router(writeback_routes.router)
     app.include_router(settings.router)
     app.include_router(jobs.router)

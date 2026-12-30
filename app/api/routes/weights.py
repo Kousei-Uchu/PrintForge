@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_config, get_db
+from app.api.routes import variant_sources
 from app.core.config import AppConfig
 from app.core.exceptions import InvalidOperationError
 from app.models.parts import Part, ProductPartSlot, ProductPartSlotPart
@@ -66,6 +67,10 @@ def preview(db: Session, cfg: AppConfig, product_id: int) -> dict:
     for v in costs["variants"]:
         grams = [r["weight_g"] if r["weight_g"] is not None else r["sliced_weight_g"] for r in v["slots"]]
         printed = None if not grams or None in grams else sum(float(g) for g in grams) * keep
+        own = variant_sources.read(cfg).get(str(v["variant_id"]))
+        if own:                                  # a different print: only its own slice says what it weighs
+            found = variant_sources.latest_job(db, own)
+            printed = found.filament_grams * (1 - waste_fraction(found.result_json["waste"])) if found else None
         rows.append({"id": v["variant_id"], "title": v["variant_title"], "printed_g": None if printed is None else round(printed, 1),
                      "parts_g": round(extra, 1), "total_g": None if printed is None else round(printed + extra, 1)})
     return {"variants": rows, "parts": parts, "missing": sorted({p["name"] for p in parts if p["grams"] is None})}
