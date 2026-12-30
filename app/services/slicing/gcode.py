@@ -106,6 +106,8 @@ def analyse_many(paths: list[str | Path]) -> dict[str, Any]:
         for k in ("total_mm", "tower_mm", "purged_mm", "flush_mm_all"):
             out[k] = round(out[k] + a[k], 2)
         out["tool_changes"] += a["tool_changes"]
+        for name, mm in a["features_mm"].items():
+            out.setdefault("features_mm", {})[name] = round(out.get("features_mm", {}).get(name, 0.0) + mm, 2)
         out["filaments_used"] = max(out["filaments_used"], a["filaments_used"])
         out["files"].append({"file": Path(p).name, **{k: a[k] for k in ("total_mm", "tower_mm", "purged_mm")}})
     return out

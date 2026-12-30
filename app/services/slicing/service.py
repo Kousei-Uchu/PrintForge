@@ -425,7 +425,7 @@ class SliceManager:
         self._finish(job_id, "completed", None, exit_code=0, log_tail=run.log_tail, output_3mf=good[order[0]]["output_3mf"],
                      result_json={**merged, "statistics_source": "slicer output (Metadata/slice_info.config)", "slicer_used": slicer_used,
                                   "outputs": {str(p): good[p]["output_3mf"] for p in order}, "notes": notes,
-                                  "switch_rule": out["rule"], "attempts": attempts, "engine_plan": _plan_public(run.plan)},
+                                  "switch_rule": out["rule"], "waste": run.measure(good), "attempts": attempts, "engine_plan": _plan_public(run.plan)},
                      print_time_seconds=t.get("print_time_seconds"), filament_grams=t.get("filament_grams"), filament_meters=t.get("filament_meters"))
 
 
