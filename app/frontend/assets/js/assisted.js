@@ -49,6 +49,9 @@ function asstPublishPreview() {
 }
 
 function asstSetStep(step) {
+  if (step === "pose" && skipPosing() && !asst.resume) { asstSkipPosing().catch(laterError); return; }
+  if (step === "render" && asst.step === "pose") markLater(asst.product.id, false).catch(laterError);   // posed after all
+  if (step === "pick") asst.resume = asst.skipped = false;
   asst.step = step;
   asstRender();
 }
@@ -111,6 +114,7 @@ async function asstFindProducts() {
 
 function asstStepPick() {
   const box = document.getElementById("as-step");
+  setTimeout(() => asstLaterPanel(box).catch(laterError));
   box.innerHTML = `
     <h2>Pick a product</h2>
     <div class="as-actions">
@@ -352,7 +356,7 @@ function asstStepDone() {
   const box = document.getElementById("as-step");
   box.innerHTML = `
     <h2>Done</h2>
-    <div class="banner ok"><b>Saved.</b> Product setup is complete for this pass.</div>
+    <div class="banner ok"><b>Saved.</b> ${asst.skipped ? "Posing and renders are waiting; find this product under Pick product." : "Product setup is complete for this pass."}</div>
     <div class="as-actions" style="margin-top:12px"><button class="primary" id="as-next-product">Pick next product</button></div>`;
   document.getElementById("as-next-product").onclick = () => {
     clearTimeout(_asstSlicePoll);

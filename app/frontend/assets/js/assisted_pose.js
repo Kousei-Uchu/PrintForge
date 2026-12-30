@@ -19,8 +19,9 @@ async function asstStepPose() {
     <h2>Pose and light</h2><p class="muted" id="as-slice-line" role="status"></p><p class="muted" id="as-pose-note">Sending the file to JointLab…</p>
     <iframe id="as-pose" title="Posing" allow="xr-spatial-tracking; fullscreen; camera" style="width:100%;height:75vh;border:0"></iframe>
     <p class="muted">Press <b>Export scene</b> once for each picture you want, then carry on.</p>
-    <div class="as-actions"><button class="primary" id="as-pose-next">Next</button></div>`;
+    <div class="as-actions"><button class="ghost" id="as-pose-skip">Skip posing for now</button><button class="primary" id="as-pose-next">Next</button></div>`;
   document.getElementById("as-back").onclick = () => asstSetStep("slice");
+  document.getElementById("as-pose-skip").onclick = () => asstSkipPosing().catch(laterError);
   document.getElementById("as-pose-next").onclick = () => asstSetStep("render");
   const note = document.getElementById("as-pose-note");
   asstSliceStatus(document.getElementById("as-slice-line"));
