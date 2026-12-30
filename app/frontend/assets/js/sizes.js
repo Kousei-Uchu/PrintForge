@@ -14,16 +14,16 @@ async function asstSizes(box, id) {
   const panel = document.createElement("div");
   box.appendChild(panel);
   panel.innerHTML = `<h3>Size pictures</h3><p><button data-go>Make size pictures</button> <label><input type="checkbox" data-uncurl checked> Uncurl jointed models</label> <span class="muted" role="status"></span></p>
-    <p class="muted">To measure a print in your own pose, press its <b>Choose pose</b> button, pose it, then press <b>Use the pose shown</b>. Forge remembers it.</p><div data-own></div><div data-frame></div><div data-out></div>`;
+    <p class="muted">To measure a print in your own pose, press its <b>Choose pose</b> button, pose it, then press <b>Use the pose shown</b>. Forge remembers it.</p><div data-own></div><p><button data-blender hidden>Render these in Blender</button></p><div data-renders></div><div data-frame></div><div data-out></div>`;
   const q = (s) => panel.querySelector(s), note = q("[role=status]");
-  const ask = (frame, uncurl, pose = null) => new Promise((resolve, reject) => {
+  const ask = (frame, uncurl, pose = null, scene = false) => new Promise((resolve, reject) => {
     const asked = String(Math.random());
     const heard = (e) => { if (e.source === frame.contentWindow && e.data?.type === "size" && e.data.asked === asked) done(resolve, e.data); };
     const done = (how, value) => { clearInterval(timer); removeEventListener("message", heard); how(value); };
     addEventListener("message", heard);
     const timer = setInterval(() => {
       if (!frame.isConnected) return done(reject, new Error("stopped"));
-      frame.contentWindow.postMessage({ type: "size-request", asked, uncurl, pose }, new URL(frame.src).origin);
+      frame.contentWindow.postMessage({ type: "size-request", asked, uncurl, pose, scene }, new URL(frame.src).origin);
     }, 1500);
   });
   const open = async (asset, plate) => {
@@ -59,9 +59,37 @@ async function asstSizes(box, id) {
       await show(sizeGroups(measured));
       if (stale.length) note.textContent += ` The saved pose no longer fits ${stale.join("; ")}, so choose it again.`;
       offer(prints, saved);
+      const blender = q("[data-blender]");
+      blender.hidden = false;
+      blender.onclick = () => render(sizeGroups(measured.map((m, i) => ({ ...m, print: prints[i] }))), saved);
     } catch (e) { note.textContent = e.message; }
     q("[data-go]").disabled = false;
   };
+  const render = async (groups, saved) => {
+    q("[data-blender]").disabled = true;
+    try {
+      for (const [i, g] of groups.entries()) {
+        note.textContent = `Preparing ${i + 1} of ${groups.length} for Blender…`;
+        const kept = saved[g.print.key], frame = await open(g.print.asset, g.print.plate);
+        const got = await ask(frame, kept ? kept.uncurl : q("[data-uncurl]").checked, kept?.bodies, true);
+        if (!got.scene) throw new Error(got.error || "update JointLab to render size pictures in Blender");
+        await api(`/api/size-renders/${id}`, { method: "POST", body: { ...got.scene, titles: g.titles.join(", ").slice(0, 150) } });
+      }
+      note.textContent = "Queued. The pictures appear below.";
+      renders();
+    } catch (e) { note.textContent = e.message; }
+    q("[data-blender]").disabled = false;
+  };
+  const renders = async () => {
+    const out = q("[data-renders]");
+    if (!out.isConnected) return;
+    const latest = new Map();                        // the list is newest first
+    (await api("/api/jointlab/renders")).filter((r) => r.name?.startsWith(`size p${id}|`)).forEach((r) => latest.has(r.name) || latest.set(r.name, r));
+    out.innerHTML = [...latest.values()].map((r) => `<p><b>${esc(r.name.split("|")[1])}</b> <span class="muted">${esc(r.error || (r.state === "done" ? "Blender" : r.state))}</span></p>${r.state === "done"
+      ? `<a href="/api/jointlab/renders/${esc(r.id)}/image" download="size-${id}.png"><img src="/api/jointlab/renders/${esc(r.id)}/image" alt="Blender size picture" style="max-width:100%"></a>` : ""}`).join("");
+    if ([...latest.values()].some((r) => r.state === "queued" || r.state === "rendering")) setTimeout(() => renders().catch(() => {}), 3000);
+  };
+  renders().catch(() => {});
   const offer = (prints, saved) => {
     const own = q("[data-own]");
     own.innerHTML = prints.map((p, i) => `<p>${esc(p.titles.join(", "))} <button data-choose="${i}">Choose pose</button>${saved[p.key]

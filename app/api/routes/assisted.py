@@ -616,6 +616,27 @@ class PreviewSceneIn(BaseModel):
     variant: str | None = None     # a variant's title, "" for the file's own colours, nothing for the first variant
 
 
+class SizeSceneIn(BaseModel):
+    scene: str = Field(max_length=2_000_000)
+    glb_base64: str
+    titles: str = Field(max_length=150)     # the variants this size belongs to
+
+
+@router.post("/api/size-renders/{product_id}", status_code=202)
+def render_size(product_id: int, body: SizeSceneIn, db: Session = Depends(get_db), cfg: AppConfig = Depends(get_config)) -> dict[str, str]:
+    """A Blender picture of one size, in the colours of the first variant printed that way."""
+    try:
+        scene = json.loads(body.scene)
+        source = re.fullmatch(jointlab_product.SOURCE, scene["model"]["source"])
+        assert int(source[1]) == product_id and "size" in scene
+    except (ValueError, KeyError, TypeError, AssertionError) as exc:
+        raise InvalidOperationError("this is not a size scene of this product") from exc
+    by_print, _ = _print_variants(db, cfg, product_id)
+    swaps = (by_print.get(source[2] or "") or [("", [])])[0][1]
+    return {"id": jointlab_render.start(cfg, json.dumps(scene | {"recolour": swaps}), body.glb_base64, 64,
+                                        f"size p{product_id}|{body.titles}")}
+
+
 @router.post("/api/jointlab/preview", status_code=202)
 def preview_pose(body: PreviewSceneIn, db: Session = Depends(get_db), cfg: AppConfig = Depends(get_config)) -> dict[str, str]:
     """A quick picture of the pose on screen in JointLab, in the colours picked there. The pose is not saved."""

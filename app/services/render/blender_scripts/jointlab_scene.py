@@ -121,6 +121,118 @@ def add_camera(spec):
     bpy.context.scene.camera = obj
 
 
+def size_sheet(spec, parts, low, high):
+    """The side and end of the model next to each other on white, with their dimensions drawn."""
+    size = spec["size"]
+    length, width, height = (size[k] * MM for k in ("length", "width", "height"))
+    span = max(length + width, height * 1.6)
+    text, pad = 0.032 * span, 0.12 * span
+    gap = max(0.16 * span, 8 * text)                  # room for a label wider than its view
+    middle = (low + high) / 2
+    to_origin = Matrix.Translation((-middle.x, -middle.y, -low.z))
+    end_x = length / 2 + gap + width / 2
+    for obj in parts:
+        matrix = obj.matrix_world.copy()
+        obj.matrix_world = to_origin @ matrix
+        end = obj.copy()                              # turned so its +X end faces the camera
+        bpy.context.collection.objects.link(end)
+        end.matrix_world = Matrix.Translation((end_x, 0, 0)) @ Matrix.Rotation(math.radians(-90), 4, "Z") @ to_origin @ matrix
+
+    ink = bpy.data.materials.new("ink")
+    ink.use_nodes = True
+    emit = ink.node_tree.nodes.new("ShaderNodeEmission")
+    emit.inputs["Color"].default_value = (0.01, 0.01, 0.01, 1)
+    ink.node_tree.links.new(emit.outputs[0], ink.node_tree.nodes["Material Output"].inputs["Surface"])
+
+    def line(x1, z1, x2, z2):
+        thick = 0.0022 * span
+        mesh = bpy.data.meshes.new("line")
+        across = Vector((-(z2 - z1), 0, x2 - x1)).normalized() * thick / 2
+        a, b = Vector((x1, 0, z1)), Vector((x2, 0, z2))
+        mesh.from_pydata([a - across, b - across, b + across, a + across], [], [(0, 1, 2, 3)])
+        mesh.materials.append(ink)
+        bpy.context.collection.objects.link(bpy.data.objects.new("line", mesh))
+
+    def label(words, x, z, upright=False):
+        curve = bpy.data.curves.new("label", "FONT")
+        curve.body, curve.size = words, text
+        curve.align_x, curve.align_y = "CENTER", "CENTER"
+        curve.materials.append(ink)
+        obj = bpy.data.objects.new("label", curve)
+        obj.location = (x, 0, z)
+        obj.rotation_euler = (math.radians(90), math.radians(-90) if upright else 0, 0)
+        bpy.context.collection.objects.link(obj)
+
+    tick, below = 0.012 * span, -0.035 * span
+    for centre, across, words in ((0, length, f"Length {size['length']:.0f} mm"), (end_x, width, f"Width {size['width']:.0f} mm")):
+        left, right = centre - across / 2, centre + across / 2
+        line(left, below, right, below)
+        for x in (left, right):
+            line(x, below - tick, x, below + tick)
+        label(words, centre, below - 1.2 * text)
+    beside = -length / 2 - 0.035 * span
+    line(beside, 0, beside, height)
+    for z in (0, height):
+        line(beside - tick, z, beside + tick, z)
+    label(f"Height {size['height']:.0f} mm", beside - 1.2 * text, height / 2, upright=True)
+
+    left = -length / 2 - pad
+    right = end_x + max(width / 2 + pad / 2, 5 * text)
+    bottom = below - 3 * text
+    top = max(height + pad / 2, height / 2 + 5 * text)      # a flat model's height label sticks out above it
+    bottom = min(bottom, height / 2 - 5 * text)
+    wide, tall = right - left, top - bottom
+    camera = bpy.data.cameras.new("camera")
+    camera.type, camera.ortho_scale = "ORTHO", max(wide, tall)
+    camera.clip_start, camera.clip_end = 0.001, span * 100
+    obj = bpy.data.objects.new("camera", camera)
+    obj.location = ((left + right) / 2, -span * 10, (bottom + top) / 2)
+    obj.rotation_euler = (math.radians(90), 0, 0)
+    bpy.context.collection.objects.link(obj)
+
+    sun = bpy.data.lights.new("sun", "SUN")
+    sun.energy = 2.0
+    lamp = bpy.data.objects.new("sun", sun)
+    lamp.rotation_euler = (math.radians(45), 0, math.radians(-30))
+    bpy.context.collection.objects.link(lamp)
+
+    scene = bpy.context.scene
+    scene.camera = obj
+    scene.world = bpy.data.worlds.new("paper")
+    scene.world.use_nodes = True
+    nodes, links = scene.world.node_tree.nodes, scene.world.node_tree.links
+    fill, paper = nodes["Background"], nodes.new("ShaderNodeBackground")
+    fill.inputs["Color"].default_value, fill.inputs["Strength"].default_value = (1, 1, 1, 1), 0.5
+    paper.inputs["Color"].default_value = (1, 1, 1, 1)
+    seen, mix = nodes.new("ShaderNodeLightPath"), nodes.new("ShaderNodeMixShader")
+    links.new(seen.outputs["Is Camera Ray"], mix.inputs[0])
+    links.new(fill.outputs[0], mix.inputs[1])
+    links.new(paper.outputs[0], mix.inputs[2])
+    links.new(mix.outputs[0], nodes["World Output"].inputs["Surface"])
+    scene.render.resolution_x = 1600
+    scene.render.resolution_y = max(1, round(1600 * tall / wide))
+
+
+def studio_picture(spec, low, high):
+    """The model as posed and lit in JointLab."""
+    size = max(high - low)
+
+    bpy.ops.mesh.primitive_plane_add(size=size * 40, location=((low.x + high.x) / 2, (low.y + high.y) / 2, low.z))
+    floor = material(None)
+    floor.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.18, 0.18, 0.18, 1)
+    bpy.context.object.data.materials.append(floor)
+
+    add_lights(spec, size)
+    add_camera(spec["camera"])
+    scene = bpy.context.scene
+    scene.world = bpy.data.worlds.new("fill")
+    scene.world.use_nodes = True
+    background = scene.world.node_tree.nodes["Background"]
+    background.inputs["Color"].default_value = (1, 1, 1, 1)
+    background.inputs["Strength"].default_value = AMBIENT * spec["ambient"]
+    scene.render.resolution_x, scene.render.resolution_y = 1200, 800
+
+
 def main():
     args = argparse.ArgumentParser()
     args.add_argument("folder", type=Path)
@@ -137,26 +249,14 @@ def main():
     spec, model = load(opts.folder)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     low, high = add_parts(spec, model)
-    size = max(high - low)
-
-    bpy.ops.mesh.primitive_plane_add(size=size * 40, location=((low.x + high.x) / 2, (low.y + high.y) / 2, low.z))
-    floor = material(None)
-    floor.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.18, 0.18, 0.18, 1)
-    bpy.context.object.data.materials.append(floor)
-
-    add_lights(spec, size)
-    add_camera(spec["camera"])
+    if "size" in spec:
+        size_sheet(spec, [o for o in bpy.context.scene.objects if o.type == "MESH"], low, high)
+    else:
+        studio_picture(spec, low, high)
     scene = bpy.context.scene
-    scene.world = bpy.data.worlds.new("fill")
-    scene.world.use_nodes = True
-    background = scene.world.node_tree.nodes["Background"]
-    background.inputs["Color"].default_value = (1, 1, 1, 1)
-    background.inputs["Strength"].default_value = AMBIENT * spec["ambient"]
-
     scene.render.engine = "CYCLES"
     scene.cycles.samples = opts.samples
     scene.view_settings.view_transform = "Standard"
-    scene.render.resolution_x, scene.render.resolution_y = 1200, 800
     scene.render.filepath = str(opts.out.resolve())
     if opts.blend:
         bpy.ops.wm.save_as_mainfile(filepath=str(opts.blend.resolve()))
