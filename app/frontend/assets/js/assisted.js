@@ -359,6 +359,7 @@ function asstStepDone() {
     <div class="banner ok"><b>Saved.</b> ${asst.skipped ? "Posing and renders are waiting; find this product under Pick product." : "Product setup is complete for this pass."}</div>
     <div class="as-actions" style="margin-top:12px"><button class="primary" id="as-next-product">Pick next product</button></div>`;
   asstWeights(box, asst.product.id);
+  asstSizes(box, asst.product.id);
   document.getElementById("as-next-product").onclick = () => {
     clearTimeout(_asstSlicePoll);
     asst.product = null; asst.model = null; asst.scene = null; asst.asset = null; asst.selected = new Map();
