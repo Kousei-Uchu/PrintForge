@@ -3,16 +3,12 @@
 Local, AI-assisted 3D printing asset management and production intelligence. See the specification for the full
 design; `IMPLEMENTATION_STATUS.md` says what exists today and `DECISIONS.md` records deviations.
 
-**Current state: Phases 0-5.** A searchable SQLite catalogue of local 3D/print files (including inside archives)
-plus a read-only local copy of your Shopify catalogue. Products are matched to files with a reviewable, explainable score. Models can be sliced with your installed slicer. Slice results become estimated production costs. The AI agent is not built yet.
+**Start here:** [docs/GUIDE.md](docs/GUIDE.md) (setup, the product flow, headset) · [docs/SCRIPTS.md](docs/SCRIPTS.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [AGENTS.md](AGENTS.md)
+
+The sections below are reference notes written as features were added; where they differ from the guide, the guide is current.
 
 ## Windows quick start
-1. Install Python 3.12+.
-2. `scripts\setup.bat` (venv, dependencies, `config\config.yaml`, database).
-3. Edit `config\config.yaml`: set `filesystem.scan_roots` (e.g. `["D:/", "E:/3D Models"]`); leave empty to scan all drives.
-4. `scripts\start.bat` opens http://127.0.0.1:8765. Use **Assets > Scan**.
-
-Other scripts: `backup.bat` (consistent DB backup to `data\exports`), `reindex.bat [full]` (scan via the running app).
+Install Python 3.12+, run `scripts\setup.ps1`, then `scripts\start.ps1`. Full steps are in the guide.
 
 ## macOS quick start (Apple Silicon / Intel)
 1. Install Python 3.12+ (Homebrew: `brew install python`).
